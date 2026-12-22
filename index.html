@@ -774,7 +774,12 @@
         // --- Inicialización ---
         window.onload = function () {
             loadState();
-            applyTheme();
+            if (typeof applyTheme === "function") {
+  applyTheme();
+} else {
+  const savedTheme = localStorage.getItem("theme");
+  document.documentElement.classList.toggle("dark", savedTheme === "dark");
+}
             initMonthFilters();
             populateFilterCategories();
             setupNavigation();
