@@ -782,7 +782,9 @@
 }
             initMonthFilters();
             populateFilterCategories();
-            setupNavigation();
+            if (typeof setupNavigation === "function") {
+  setupNavigation();
+}
             updateAllViews();
             lucide.createIcons();
         };
