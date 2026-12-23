@@ -69,6 +69,9 @@
           <button data-view="budgets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             <i data-lucide="pie-chart" class="w-4 h-4"></i> Presupuestos
           </button>
+          <button data-view="nutrition" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="utensils" class="w-4 h-4"></i> Alimentación
+          </button>
           <button data-view="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             <i data-lucide="settings" class="w-4 h-4"></i> Configuración
           </button>
@@ -134,6 +137,9 @@
         </button>
         <button data-view="budgets" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm">
           <i data-lucide="pie-chart" class="w-4 h-4"></i> Presupuestos
+        </button>
+        <button data-view="nutrition" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm">
+          <i data-lucide="utensils" class="w-4 h-4"></i> Alimentación
         </button>
         <button data-view="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm">
           <i data-lucide="settings" class="w-4 h-4"></i> Configuración
@@ -282,7 +288,115 @@
           <div id="budgets-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- 5. SETTINGS / CLOUD SYNC -->
+        <!-- 5. NUTRITION / WEEKLY MEAL MANAGEMENT -->
+        <section id="view-nutrition" class="view-section space-y-6">
+          <!-- Budget Connection Banner -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-3 items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base">Presupuesto de Alimentación (Mes seleccionado)</h3>
+                <p id="food-budget-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Sincronizado con tu categoría "Alimentación" en Presupuestos y Transacciones.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-edit-food-budget" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition">
+                  Ajustar presupuesto mensual
+                </button>
+                <button id="btn-quick-food-expense" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  + Registrar gasto comida
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="text-xs text-slate-500">Presupuesto Mensual</p>
+                <p id="food-kpi-budget" class="text-xl font-bold mt-1">$0.00</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="text-xs text-slate-500">Gastado en el Mes</p>
+                <p id="food-kpi-spent" class="text-xl font-bold text-rose-600 mt-1">$0.00</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="text-xs text-slate-500">Disponible Restante</p>
+                <p id="food-kpi-remaining" class="text-xl font-bold text-emerald-600 mt-1">$0.00</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="text-xs text-slate-500">Tope Diario Sugerido</p>
+                <p id="food-kpi-daily" class="text-xl font-bold text-blue-600 dark:text-blue-400 mt-1">$0.00</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span id="food-budget-pct-label">0% usado</span>
+                <span id="food-week-projection-label">Plan semanal estimado: $0.00</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="food-budget-bar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Week Navigation & Macros Target -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base">Planificador Semanal de Comidas</h3>
+                <p id="week-range-label" class="text-xs text-slate-500 dark:text-slate-400">Semana actual</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-prev-week" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">← Anterior</button>
+                <button id="btn-current-week" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Esta semana</button>
+                <button id="btn-next-week" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Siguiente →</button>
+                <button id="btn-new-meal" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">+ Agregar comida</button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Metas Diarias</h3>
+                <button id="btn-edit-macros" class="text-xs text-emerald-600 hover:underline font-medium">Editar</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70">Kcal: <strong id="target-kcal-label">2000</strong></div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70">Proteína: <strong id="target-protein-label">130g</strong></div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70">Carbos: <strong id="target-carbs-label">220g</strong></div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70">Grasas: <strong id="target-fat-label">65g</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Days Grid -->
+          <div id="meal-week-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+          <!-- Shopping List & Log Expense -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-3 items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base">Lista de Compras de la Semana</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Generada desde tus comidas pendientes o agregada manualmente.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-sync-shopping" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                  Importar desde menú
+                </button>
+                <button id="btn-log-shopping-expense" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+                  Registrar compra en Gastos
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="shop-item-name" placeholder="Item (ej: Pollo, Arroz, Frutas...)" class="flex-1 min-w-[180px] text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="0.01" min="0" id="shop-item-cost" placeholder="Costo est." class="w-32 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <button id="btn-add-shop-item" class="text-sm font-semibold px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white">Agregar</button>
+            </div>
+
+            <div id="shopping-list-container" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS / CLOUD SYNC -->
         <section id="view-settings" class="view-section space-y-4 max-w-2xl">
           <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex items-center gap-3">
@@ -426,7 +540,6 @@
         <h3 class="font-bold text-lg">Gestionar Categorías</h3>
         <button data-close="modal-categories" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div class="flex gap-2">
         <select id="cat-manager-type" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
           <option value="expense">Gastos / Presupuestos</option>
@@ -435,10 +548,102 @@
         <input type="text" id="cat-new-name" placeholder="Nueva categoría..." class="flex-1 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
         <button type="button" id="btn-add-category" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">Agregar</button>
       </div>
-
-      <p class="text-xs text-slate-500 dark:text-slate-400">Al editar o eliminar una categoría, los cambios se aplican en Transacciones, Nueva Transacción y Presupuestos.</p>
-
       <div id="cat-manager-list" class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MEAL -->
+  <div id="modal-meal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg">Agregar Comida a la Semana</h3>
+        <button data-close="modal-meal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-meal" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Día</label>
+            <select id="meal-day" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+              <option value="0">Lunes</option>
+              <option value="1">Martes</option>
+              <option value="2">Miércoles</option>
+              <option value="3">Jueves</option>
+              <option value="4">Viernes</option>
+              <option value="5">Sábado</option>
+              <option value="6">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Tiempo</label>
+            <select id="meal-slot" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+              <option value="Desayuno">Desayuno</option>
+              <option value="Almuerzo">Almuerzo</option>
+              <option value="Cena">Cena</option>
+              <option value="Snack">Snack</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">Platillo / Ingredientes</label>
+          <input type="text" id="meal-name" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Pollo a la plancha, arroz y ensalada" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Costo estimado</label>
+            <input type="number" step="0.01" min="0" id="meal-cost" value="0" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Calorías (kcal)</label>
+            <input type="number" min="0" id="meal-kcal" value="450" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Prot (g)</label>
+            <input type="number" min="0" id="meal-protein" value="30" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Carbs (g)</label>
+            <input type="number" min="0" id="meal-carbs" value="45" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Grasas (g)</label>
+            <input type="number" min="0" id="meal-fat" value="12" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Guardar Comida</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MACROS -->
+  <div id="modal-macros" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg">Metas Diarias de Nutrición</h3>
+        <button data-close="modal-macros" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-macros" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">Calorías (kcal)</label>
+          <input type="number" min="800" id="target-kcal" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Proteína (g)</label>
+            <input type="number" min="0" id="target-protein" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Carbs (g)</label>
+            <input type="number" min="0" id="target-carbs" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Grasas (g)</label>
+            <input type="number" min="0" id="target-fat" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Guardar Metas</button>
+      </form>
     </div>
   </div>
 
@@ -461,6 +666,8 @@ const firebaseConfig = {
 };
 
     const STORAGE_KEY = "finanzapro_state_v1";
+    const FOOD_CATEGORY = "Alimentación";
+    const DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
     const DEFAULT_CATEGORIES = {
       expense: ["Alimentación", "Transporte", "Vivienda", "Servicios", "Salud", "Ocio", "Educación", "Otros"],
       income: ["Salario", "Freelance", "Negocio", "Inversiones", "Otros"]
@@ -474,6 +681,11 @@ const firebaseConfig = {
         expense: [...DEFAULT_CATEGORIES.expense],
         income: [...DEFAULT_CATEGORIES.income]
       },
+      nutrition: {
+        targets: { kcal: 2000, protein: 130, carbs: 220, fat: 65 },
+        weeks: {},
+        shoppingByWeek: {}
+      },
       currency: "USD"
     };
 
@@ -484,6 +696,7 @@ const firebaseConfig = {
     let firebaseReady = false;
     let auth = null;
     let db = null;
+    let weekOffset = 0;
 
     try {
       if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "TU_API_KEY") {
@@ -550,6 +763,16 @@ const firebaseConfig = {
         goals: Array.isArray(parsed.goals) ? parsed.goals : [],
         budgets: parsed.budgets && typeof parsed.budgets === "object" ? parsed.budgets : {},
         categories: { expense: expenseCats, income: incomeCats },
+        nutrition: {
+          targets: {
+            kcal: Number(parsed.nutrition?.targets?.kcal) || 2000,
+            protein: Number(parsed.nutrition?.targets?.protein) || 130,
+            carbs: Number(parsed.nutrition?.targets?.carbs) || 220,
+            fat: Number(parsed.nutrition?.targets?.fat) || 65
+          },
+          weeks: parsed.nutrition?.weeks && typeof parsed.nutrition.weeks === "object" ? parsed.nutrition.weeks : {},
+          shoppingByWeek: parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object" ? parsed.nutrition.shoppingByWeek : {}
+        },
         currency: parsed.currency || "USD"
       };
     }
@@ -557,9 +780,7 @@ const firebaseConfig = {
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = normalizeState(JSON.parse(raw));
-        }
+        if (raw) state = normalizeState(JSON.parse(raw));
       } catch (e) {
         console.warn("No se pudo leer localStorage:", e);
       }
@@ -583,6 +804,145 @@ const firebaseConfig = {
       }
     }
 
+    // --- SEMANA Y NUTRICIÓN ---
+    function getWeekStartDate(offset = 0) {
+      const base = new Date();
+      const day = base.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() + diffToMonday + offset * 7);
+      monday.setHours(12, 0, 0, 0);
+      return monday;
+    }
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getCurrentWeekKey() {
+      return toIsoDate(getWeekStartDate(weekOffset));
+    }
+
+    function ensureWeekData(weekKey) {
+      if (!state.nutrition.weeks[weekKey]) {
+        state.nutrition.weeks[weekKey] = [[], [], [], [], [], [], []];
+      }
+      if (!Array.isArray(state.nutrition.shoppingByWeek[weekKey])) {
+        state.nutrition.shoppingByWeek[weekKey] = [];
+      }
+    }
+
+    function renderNutrition() {
+      const month = getSelectedMonth();
+      const budget = Number(state.budgets[FOOD_CATEGORY] || 0);
+      const spent = state.transactions
+        .filter(t => t.type === "expense" && t.category === FOOD_CATEGORY && t.date?.startsWith(month))
+        .reduce((a, b) => a + Number(b.amount || 0), 0);
+      const remaining = budget - spent;
+
+      const [y, m] = (month || new Date().toISOString().slice(0, 7)).split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const now = new Date();
+      const isCurrentMonth = now.getFullYear() === y && (now.getMonth() + 1) === m;
+      const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
+      const dailyCap = remaining > 0 ? remaining / remainingDays : 0;
+
+      const weekKey = getCurrentWeekKey();
+      ensureWeekData(weekKey);
+      const weekMeals = state.nutrition.weeks[weekKey];
+      const weekProjectedCost = weekMeals.flat().reduce((a, meal) => a + Number(meal.cost || 0), 0);
+
+      document.getElementById("food-kpi-budget").textContent = formatMoney(budget);
+      document.getElementById("food-kpi-spent").textContent = formatMoney(spent);
+      const remEl = document.getElementById("food-kpi-remaining");
+      remEl.textContent = formatMoney(remaining);
+      remEl.className = `text-xl font-bold mt-1 ${remaining < 0 ? "text-rose-600" : "text-emerald-600"}`;
+      document.getElementById("food-kpi-daily").textContent = formatMoney(dailyCap);
+
+      const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+      document.getElementById("food-budget-pct-label").textContent = budget > 0 ? `${pct}% del presupuesto usado` : "Sin presupuesto asignado";
+      document.getElementById("food-week-projection-label").textContent = `Plan semanal estimado: ${formatMoney(weekProjectedCost)}`;
+      const bar = document.getElementById("food-budget-bar");
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all ${spent > budget && budget > 0 ? "bg-rose-500" : "bg-emerald-500"}`;
+
+      const monday = getWeekStartDate(weekOffset);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      document.getElementById("week-range-label").textContent = `${toIsoDate(monday)} al ${toIsoDate(sunday)}`;
+
+      const targets = state.nutrition.targets;
+      document.getElementById("target-kcal-label").textContent = targets.kcal;
+      document.getElementById("target-protein-label").textContent = `${targets.protein}g`;
+      document.getElementById("target-carbs-label").textContent = `${targets.carbs}g`;
+      document.getElementById("target-fat-label").textContent = `${targets.fat}g`;
+
+      const grid = document.getElementById("meal-week-grid");
+      grid.innerHTML = DAY_NAMES.map((dayName, idx) => {
+        const meals = weekMeals[idx] || [];
+        const dayCost = meals.reduce((a, m) => a + Number(m.cost || 0), 0);
+        const dayKcal = meals.reduce((a, m) => a + Number(m.kcal || 0), 0);
+        const dayProt = meals.reduce((a, m) => a + Number(m.protein || 0), 0);
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <div>
+                  <h4 class="font-bold text-sm">${dayName}</h4>
+                  <p class="text-[11px] text-slate-400">${dayKcal} kcal · ${dayProt}g P</p>
+                </div>
+                <span class="text-xs font-semibold text-emerald-600">${formatMoney(dayCost)}</span>
+              </div>
+              ${meals.length === 0
+                ? `<p class="text-xs text-slate-400 py-3 text-center">Sin comidas asignadas</p>`
+                : meals.map(m => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] uppercase font-semibold text-emerald-600">${escapeHtml(m.slot)}</span>
+                        <p class="text-xs font-medium leading-snug">${escapeHtml(m.name)}</p>
+                      </div>
+                      <button onclick="window.deleteMeal(${idx}, '${m.id}')" class="text-[11px] text-rose-500 hover:underline">×</button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>${formatMoney(m.cost)} · ${m.kcal || 0} kcal</span>
+                      <button onclick="window.logMealExpense(${idx}, '${m.id}')" class="text-emerald-600 hover:underline font-medium">+ Gasto</button>
+                    </div>
+                  </div>
+                `).join("")}
+            </div>
+            <button onclick="window.openMealModalForDay(${idx})" class="w-full text-xs font-medium py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 text-slate-500 hover:text-emerald-600 transition">
+              + Añadir comida
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      renderShoppingList(weekKey);
+    }
+
+    function renderShoppingList(weekKey) {
+      const items = state.nutrition.shoppingByWeek[weekKey] || [];
+      const container = document.getElementById("shopping-list-container");
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Lista vacía. Importa desde tu menú semanal o agrega un item.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-slate-900">
+          <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input type="checkbox" ${item.bought ? "checked" : ""} onchange="window.toggleShopItem('${item.id}')" class="rounded accent-emerald-600" />
+            <span class="${item.bought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(item.name)}</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold">${formatMoney(item.cost || 0)}</span>
+            <button onclick="window.deleteShopItem('${item.id}')" class="text-xs text-rose-500 hover:underline">Quitar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- CATEGORÍAS ---
     function getCategoriesByType(type) {
       const base = state.categories?.[type] || [];
       if (type === "expense") {
@@ -654,12 +1014,14 @@ const firebaseConfig = {
       openModal("modal-budget");
     }
 
+    // --- NAVEGACIÓN ---
     function switchView(viewName) {
       const titles = {
         dashboard: "Panel Principal",
         transactions: "Transacciones",
         goals: "Metas de Ahorro",
         budgets: "Presupuestos",
+        nutrition: "Alimentación",
         settings: "Configuración"
       };
       document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
@@ -697,7 +1059,7 @@ const firebaseConfig = {
       document.getElementById("filter-type").addEventListener("change", renderTransactions);
       document.getElementById("filter-category").addEventListener("change", renderTransactions);
 
-      // Gestor de categorías
+      // Categorías
       document.getElementById("btn-manage-cats-tx").addEventListener("click", () => {
         const t = document.getElementById("filter-type").value;
         openCategoryManager(t === "income" ? "income" : "expense");
@@ -716,21 +1078,128 @@ const firebaseConfig = {
           document.getElementById("cat-new-name").value = "";
           saveState();
           renderCategoryManagerList();
-          populateTxCategories();
-          populateFilterCategories();
+          updateAllViews();
         }
       });
 
-      const openTxModal = () => {
+      // Modales principales
+      const openTxModal = (presetCategory = null, presetAmount = "") => {
         document.getElementById("tx-date").value = new Date().toISOString().slice(0, 10);
         populateTxCategories();
+        if (presetCategory) document.getElementById("tx-category").value = presetCategory;
+        if (presetAmount) document.getElementById("tx-amount").value = presetAmount;
         openModal("modal-tx");
       };
-      document.getElementById("btn-new-tx-sidebar").addEventListener("click", openTxModal);
-      document.getElementById("btn-new-tx-mobile").addEventListener("click", openTxModal);
-      document.getElementById("btn-new-tx-page").addEventListener("click", openTxModal);
+      document.getElementById("btn-new-tx-sidebar").addEventListener("click", () => openTxModal());
+      document.getElementById("btn-new-tx-mobile").addEventListener("click", () => openTxModal());
+      document.getElementById("btn-new-tx-page").addEventListener("click", () => openTxModal());
       document.getElementById("btn-new-goal").addEventListener("click", () => openModal("modal-goal"));
       document.getElementById("btn-new-budget").addEventListener("click", () => openBudgetModal());
+
+      // Nutrición acciones
+      document.getElementById("btn-edit-food-budget").addEventListener("click", () => openBudgetModal(FOOD_CATEGORY));
+      document.getElementById("btn-quick-food-expense").addEventListener("click", () => openTxModal(FOOD_CATEGORY));
+      document.getElementById("btn-prev-week").addEventListener("click", () => { weekOffset -= 1; renderNutrition(); });
+      document.getElementById("btn-current-week").addEventListener("click", () => { weekOffset = 0; renderNutrition(); });
+      document.getElementById("btn-next-week").addEventListener("click", () => { weekOffset += 1; renderNutrition(); });
+      document.getElementById("btn-new-meal").addEventListener("click", () => window.openMealModalForDay(0));
+
+      document.getElementById("btn-edit-macros").addEventListener("click", () => {
+        const t = state.nutrition.targets;
+        document.getElementById("target-kcal").value = t.kcal;
+        document.getElementById("target-protein").value = t.protein;
+        document.getElementById("target-carbs").value = t.carbs;
+        document.getElementById("target-fat").value = t.fat;
+        openModal("modal-macros");
+      });
+
+      document.getElementById("form-macros").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.nutrition.targets = {
+          kcal: Number(document.getElementById("target-kcal").value) || 2000,
+          protein: Number(document.getElementById("target-protein").value) || 130,
+          carbs: Number(document.getElementById("target-carbs").value) || 220,
+          fat: Number(document.getElementById("target-fat").value) || 65
+        };
+        closeModal("modal-macros");
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById("form-meal").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const weekKey = getCurrentWeekKey();
+        ensureWeekData(weekKey);
+        const dayIdx = Number(document.getElementById("meal-day").value);
+        state.nutrition.weeks[weekKey][dayIdx].push({
+          id: Date.now().toString(),
+          slot: document.getElementById("meal-slot").value,
+          name: document.getElementById("meal-name").value.trim(),
+          cost: parseFloat(document.getElementById("meal-cost").value) || 0,
+          kcal: parseInt(document.getElementById("meal-kcal").value, 10) || 0,
+          protein: parseInt(document.getElementById("meal-protein").value, 10) || 0,
+          carbs: parseInt(document.getElementById("meal-carbs").value, 10) || 0,
+          fat: parseInt(document.getElementById("meal-fat").value, 10) || 0
+        });
+        e.target.reset();
+        closeModal("modal-meal");
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById("btn-add-shop-item").addEventListener("click", () => {
+        const name = document.getElementById("shop-item-name").value.trim();
+        const cost = parseFloat(document.getElementById("shop-item-cost").value) || 0;
+        if (!name) return;
+        const weekKey = getCurrentWeekKey();
+        ensureWeekData(weekKey);
+        state.nutrition.shoppingByWeek[weekKey].push({ id: Date.now().toString(), name, cost, bought: false });
+        document.getElementById("shop-item-name").value = "";
+        document.getElementById("shop-item-cost").value = "";
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById("btn-sync-shopping").addEventListener("click", () => {
+        const weekKey = getCurrentWeekKey();
+        ensureWeekData(weekKey);
+        const existingNames = new Set(state.nutrition.shoppingByWeek[weekKey].map(i => i.name.toLowerCase()));
+        state.nutrition.weeks[weekKey].flat().forEach(meal => {
+          const label = `${meal.slot}: ${meal.name}`;
+          if (!existingNames.has(label.toLowerCase())) {
+            state.nutrition.shoppingByWeek[weekKey].push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: label,
+              cost: Number(meal.cost || 0),
+              bought: false
+            });
+            existingNames.add(label.toLowerCase());
+          }
+        });
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById("btn-log-shopping-expense").addEventListener("click", () => {
+        const weekKey = getCurrentWeekKey();
+        const items = state.nutrition.shoppingByWeek[weekKey] || [];
+        const total = items.filter(i => i.bought).reduce((a, b) => a + Number(b.cost || 0), 0);
+        if (total <= 0) {
+          alert("Marca al menos un item como comprado con costo mayor a 0.");
+          return;
+        }
+        state.transactions.unshift({
+          id: Date.now().toString(),
+          type: "expense",
+          amount: total,
+          description: `Compra alimentación semana ${weekKey}`,
+          category: FOOD_CATEGORY,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        updateAllViews();
+        alert(`Se registró un gasto de ${formatMoney(total)} en Alimentación.`);
+      });
 
       document.querySelectorAll("[data-close]").forEach(btn => {
         btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -739,15 +1208,14 @@ const firebaseConfig = {
 
       document.getElementById("form-tx").addEventListener("submit", (e) => {
         e.preventDefault();
-        const tx = {
+        state.transactions.unshift({
           id: Date.now().toString(),
           type: document.getElementById("tx-type").value,
           amount: parseFloat(document.getElementById("tx-amount").value),
           description: document.getElementById("tx-desc").value.trim(),
           category: document.getElementById("tx-category").value,
           date: document.getElementById("tx-date").value
-        };
-        state.transactions.unshift(tx);
+        });
         e.target.reset();
         closeModal("modal-tx");
         saveState();
@@ -776,21 +1244,15 @@ const firebaseConfig = {
         const limit = parseFloat(document.getElementById("budget-limit").value);
         if (!nextCat || Number.isNaN(limit) || limit <= 0) return;
 
-        if (!state.categories.expense.includes(nextCat)) {
-          state.categories.expense.push(nextCat);
-        }
-
+        if (!state.categories.expense.includes(nextCat)) state.categories.expense.push(nextCat);
         if (prevCat && prevCat !== nextCat) {
           delete state.budgets[prevCat];
           state.budgets[nextCat] = limit;
-          state.transactions.forEach(t => {
-            if (t.type === "expense" && t.category === prevCat) t.category = nextCat;
-          });
+          state.transactions.forEach(t => { if (t.type === "expense" && t.category === prevCat) t.category = nextCat; });
           state.categories.expense = state.categories.expense.filter(c => c !== prevCat);
         } else {
           state.budgets[nextCat] = limit;
         }
-
         e.target.reset();
         document.getElementById("budget-editing-key").value = "";
         closeModal("modal-budget");
@@ -802,13 +1264,7 @@ const firebaseConfig = {
       document.getElementById("btn-clear-local").addEventListener("click", () => {
         if (confirm("¿Seguro que deseas borrar los datos locales de este dispositivo?")) {
           localStorage.removeItem(STORAGE_KEY);
-          state = {
-            transactions: [],
-            goals: [],
-            budgets: {},
-            categories: { expense: [...DEFAULT_CATEGORIES.expense], income: [...DEFAULT_CATEGORIES.income] },
-            currency: state.currency
-          };
+          state = normalizeState({ currency: state.currency });
           updateAllViews();
         }
       });
@@ -867,7 +1323,6 @@ const firebaseConfig = {
       const month = getSelectedMonth();
       const totalIncomeAll = state.transactions.filter(t => t.type === "income").reduce((a, b) => a + b.amount, 0);
       const totalExpenseAll = state.transactions.filter(t => t.type === "expense").reduce((a, b) => a + b.amount, 0);
-
       const monthTxs = state.transactions.filter(t => t.date && t.date.startsWith(month));
       const mIncomes = monthTxs.filter(t => t.type === "income");
       const mExpenses = monthTxs.filter(t => t.type === "expense");
@@ -877,7 +1332,6 @@ const firebaseConfig = {
       document.getElementById("kpi-income-count").textContent = `${mIncomes.length} ingreso(s) este mes`;
       document.getElementById("kpi-expense").textContent = formatMoney(mExpenses.reduce((a, b) => a + b.amount, 0));
       document.getElementById("kpi-expense-count").textContent = `${mExpenses.length} gasto(s) este mes`;
-
       const totalSaved = state.goals.reduce((a, g) => a + Number(g.saved || 0), 0);
       document.getElementById("kpi-savings").textContent = formatMoney(totalSaved);
       document.getElementById("kpi-goals-count").textContent = `En ${state.goals.length} meta(s) activa(s)`;
@@ -887,6 +1341,7 @@ const firebaseConfig = {
       renderTransactions();
       renderGoals();
       renderBudgets();
+      renderNutrition();
       renderCharts();
       if (window.lucide) lucide.createIcons();
     }
@@ -907,12 +1362,7 @@ const firebaseConfig = {
 
       const tbody = document.getElementById("tx-table-body");
       const empty = document.getElementById("tx-empty");
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
+      if (filtered.length === 0) { tbody.innerHTML = ""; empty.classList.remove("hidden"); return; }
       empty.classList.add("hidden");
 
       tbody.innerHTML = filtered.map(t => `
@@ -942,10 +1392,7 @@ const firebaseConfig = {
         return `
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
             <div class="flex justify-between items-start">
-              <div>
-                <h4 class="font-bold">${escapeHtml(g.name)}</h4>
-                <p class="text-xs text-slate-400">${formatMoney(g.saved)} de ${formatMoney(g.target)}</p>
-              </div>
+              <div><h4 class="font-bold">${escapeHtml(g.name)}</h4><p class="text-xs text-slate-400">${formatMoney(g.saved)} de ${formatMoney(g.target)}</p></div>
               <button onclick="window.deleteGoal('${g.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button>
             </div>
             <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -997,10 +1444,7 @@ const firebaseConfig = {
       const isDark = document.documentElement.classList.contains("dark");
       const textColor = isDark ? "#94a3b8" : "#64748b";
       const gridColor = isDark ? "#1e293b" : "#f1f5f9";
-
-      const months = [];
-      const incomes = [];
-      const expenses = [];
+      const months = [], incomes = [], expenses = [];
       const baseDate = getSelectedMonth() ? new Date(getSelectedMonth() + "-01T12:00:00") : new Date();
       for (let i = 5; i >= 0; i--) {
         const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
@@ -1009,54 +1453,22 @@ const firebaseConfig = {
         incomes.push(state.transactions.filter(t => t.type === "income" && t.date?.startsWith(key)).reduce((a, b) => a + b.amount, 0));
         expenses.push(state.transactions.filter(t => t.type === "expense" && t.date?.startsWith(key)).reduce((a, b) => a + b.amount, 0));
       }
-
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(document.getElementById("barChart"), {
         type: "bar",
-        data: {
-          labels: months,
-          datasets: [
-            { label: "Ingresos", data: incomes, backgroundColor: "#10b981", borderRadius: 6 },
-            { label: "Gastos", data: expenses, backgroundColor: "#f43f5e", borderRadius: 6 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: textColor } } },
-          scales: {
-            x: { ticks: { color: textColor }, grid: { display: false } },
-            y: { ticks: { color: textColor }, grid: { color: gridColor } }
-          }
-        }
+        data: { labels: months, datasets: [{ label: "Ingresos", data: incomes, backgroundColor: "#10b981", borderRadius: 6 }, { label: "Gastos", data: expenses, backgroundColor: "#f43f5e", borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } }
       });
 
       const month = getSelectedMonth();
       const byCat = {};
-      state.transactions
-        .filter(t => t.type === "expense" && t.date?.startsWith(month))
-        .forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
-
-      const catLabels = Object.keys(byCat);
-      const catValues = Object.values(byCat);
-
+      state.transactions.filter(t => t.type === "expense" && t.date?.startsWith(month)).forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
+      const catLabels = Object.keys(byCat), catValues = Object.values(byCat);
       if (doughnutChartInstance) doughnutChartInstance.destroy();
       doughnutChartInstance = new Chart(document.getElementById("doughnutChart"), {
         type: "doughnut",
-        data: {
-          labels: catLabels.length ? catLabels : ["Sin gastos"],
-          datasets: [{
-            data: catValues.length ? catValues : [1],
-            backgroundColor: catLabels.length
-              ? ["#10b981", "#3b82f6", "#f59e0b", "#f43f5e", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"]
-              : ["#e2e8f0"]
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12 } } }
-        }
+        data: { labels: catLabels.length ? catLabels : ["Sin gastos"], datasets: [{ data: catValues.length ? catValues : [1], backgroundColor: catLabels.length ? ["#10b981", "#3b82f6", "#f59e0b", "#f43f5e", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"] : ["#e2e8f0"] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: textColor, boxWidth: 12 } } } }
       });
     }
 
@@ -1067,107 +1479,90 @@ const firebaseConfig = {
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `finanzapro_${getSelectedMonth()}.csv`;
-      a.click();
+      a.href = url; a.download = `finanzapro_${getSelectedMonth()}.csv`; a.click();
       URL.revokeObjectURL(url);
     }
 
+    window.openMealModalForDay = (dayIdx) => { document.getElementById("meal-day").value = String(dayIdx); openModal("modal-meal"); };
+    window.deleteMeal = (dayIdx, mealId) => {
+      const weekKey = getCurrentWeekKey();
+      ensureWeekData(weekKey);
+      state.nutrition.weeks[weekKey][dayIdx] = state.nutrition.weeks[weekKey][dayIdx].filter(m => m.id !== mealId);
+      saveState(); renderNutrition();
+    };
+    window.logMealExpense = (dayIdx, mealId) => {
+      const weekKey = getCurrentWeekKey();
+      const meal = (state.nutrition.weeks[weekKey]?.[dayIdx] || []).find(m => m.id === mealId);
+      if (!meal || meal.cost <= 0) { alert("Esta comida no tiene costo estimado mayor a 0."); return; }
+      state.transactions.unshift({
+        id: Date.now().toString(), type: "expense", amount: Number(meal.cost),
+        description: `${meal.slot}: ${meal.name}`, category: FOOD_CATEGORY, date: new Date().toISOString().slice(0, 10)
+      });
+      saveState(); updateAllViews();
+    };
+    window.toggleShopItem = (id) => {
+      const weekKey = getCurrentWeekKey();
+      const item = (state.nutrition.shoppingByWeek[weekKey] || []).find(i => i.id === id);
+      if (item) { item.bought = !item.bought; saveState(); renderNutrition(); }
+    };
+    window.deleteShopItem = (id) => {
+      const weekKey = getCurrentWeekKey();
+      state.nutrition.shoppingByWeek[weekKey] = (state.nutrition.shoppingByWeek[weekKey] || []).filter(i => i.id !== id);
+      saveState(); renderNutrition();
+    };
     window.renameCategory = (type, oldName) => {
       const nextName = prompt("Nuevo nombre para la categoría:", oldName);
       if (!nextName) return;
       const clean = nextName.trim();
       if (!clean || clean === oldName) return;
-
       const list = state.categories[type] || [];
-      if (list.includes(clean)) {
-        alert("Ya existe una categoría con ese nombre.");
-        return;
-      }
-
+      if (list.includes(clean)) { alert("Ya existe una categoría con ese nombre."); return; }
       state.categories[type] = list.map(c => (c === oldName ? clean : c));
-      state.transactions.forEach(t => {
-        if (t.type === type && t.category === oldName) t.category = clean;
-      });
+      state.transactions.forEach(t => { if (t.type === type && t.category === oldName) t.category = clean; });
       if (type === "expense" && Object.prototype.hasOwnProperty.call(state.budgets, oldName)) {
-        state.budgets[clean] = state.budgets[oldName];
-        delete state.budgets[oldName];
+        state.budgets[clean] = state.budgets[oldName]; delete state.budgets[oldName];
       }
-
-      saveState();
-      renderCategoryManagerList();
-      updateAllViews();
+      saveState(); renderCategoryManagerList(); updateAllViews();
     };
-
     window.removeCategory = (type, name) => {
-      if (!confirm(`¿Eliminar la categoría "${name}"? Las transacciones existentes conservarán su etiqueta o pasarán a "Otros".`)) return;
+      if (!confirm(`¿Eliminar la categoría "${name}"?`)) return;
       state.categories[type] = (state.categories[type] || []).filter(c => c !== name);
-      if (type === "expense") {
-        delete state.budgets[name];
-      }
-      saveState();
-      renderCategoryManagerList();
-      updateAllViews();
+      if (type === "expense") delete state.budgets[name];
+      saveState(); renderCategoryManagerList(); updateAllViews();
     };
-
-    window.deleteTx = (id) => {
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState();
-      updateAllViews();
-    };
-    window.deleteGoal = (id) => {
-      state.goals = state.goals.filter(g => g.id !== id);
-      saveState();
-      updateAllViews();
-    };
+    window.deleteTx = (id) => { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); updateAllViews(); };
+    window.deleteGoal = (id) => { state.goals = state.goals.filter(g => g.id !== id); saveState(); updateAllViews(); };
     window.addGoalFund = (id) => {
       const val = parseFloat(prompt("¿Cuánto deseas aportar a esta meta?"));
-      if (!isNaN(val) && val > 0) {
-        const g = state.goals.find(x => x.id === id);
-        if (g) { g.saved += val; saveState(); updateAllViews(); }
-      }
+      if (!isNaN(val) && val > 0) { const g = state.goals.find(x => x.id === id); if (g) { g.saved += val; saveState(); updateAllViews(); } }
     };
     window.editBudget = (cat) => openBudgetModal(cat);
-    window.deleteBudget = (cat) => {
-      delete state.budgets[cat];
-      saveState();
-      updateAllViews();
-    };
+    window.deleteBudget = (cat) => { delete state.budgets[cat]; saveState(); updateAllViews(); };
 
     if (firebaseReady && auth) {
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
         if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
-
         const loginBtn = document.getElementById("btn-google-login");
         const logoutBtn = document.getElementById("btn-logout");
         const label = document.getElementById("auth-user-label");
         const email = document.getElementById("auth-user-email");
 
         if (user) {
-          loginBtn.classList.add("hidden");
-          logoutBtn.classList.remove("hidden");
-          label.textContent = user.displayName || "Usuario conectado";
-          email.textContent = user.email || "";
+          loginBtn.classList.add("hidden"); logoutBtn.classList.remove("hidden");
+          label.textContent = user.displayName || "Usuario conectado"; email.textContent = user.email || "";
           setSyncStatus("syncing", "Cargando datos...");
-
           unsubscribeDoc = onSnapshot(doc(db, "users", user.uid), (snap) => {
             if (snap.exists()) {
               state = normalizeState(snap.data());
               document.getElementById("currency-select").value = state.currency;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               updateAllViews();
-            } else {
-              saveState();
-            }
+            } else { saveState(); }
             setSyncStatus("online", "Conectado");
-          }, (err) => {
-            console.error("Error Firestore snapshot:", err);
-            setSyncStatus("offline", "Error Firestore");
-          });
+          }, () => setSyncStatus("offline", "Error Firestore"));
         } else {
-          loginBtn.classList.remove("hidden");
-          logoutBtn.classList.add("hidden");
+          loginBtn.classList.remove("hidden"); logoutBtn.classList.add("hidden");
           label.textContent = "No has iniciado sesión.";
           email.textContent = "Los datos se están guardando solo localmente en este navegador.";
           setSyncStatus("offline", "Sin conexión");
@@ -1183,4 +1578,4 @@ const firebaseConfig = {
     updateAllViews();
   </script>
 </body>
-</html>F
+</html>
