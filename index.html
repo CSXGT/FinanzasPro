@@ -105,7 +105,7 @@
 
         <div class="flex items-center gap-2 flex-wrap">
           <input type="month" id="month-filter" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:outline-none" />
-          
+
           <button id="sync-status-btn" title="Estado de sincronización (clic para ir a Configuración)" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-900 transition">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
             <span id="sync-text">Sin conexión</span>
@@ -263,8 +263,8 @@
 
         <!-- 4. BUDGETS -->
         <section id="view-budgets" class="view-section space-y-4">
-          <div class="flex justify-between items-center">
-            <p class="text-sm text-slate-500 dark:text-slate-400">Asigna un límite mensual por categoría de gasto.</p>
+          <div class="flex flex-wrap gap-3 justify-between items-center">
+            <p class="text-sm text-slate-500 dark:text-slate-400">Crea, edita categorías y asigna un límite mensual por gasto.</p>
             <button id="btn-new-budget" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i> Definir Presupuesto
             </button>
@@ -388,9 +388,14 @@
         <button data-close="modal-budget" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-budget" class="space-y-4">
+        <input type="hidden" id="budget-editing-key" />
         <div>
-          <label class="text-xs text-slate-500 block mb-1">Categoría</label>
+          <label class="text-xs text-slate-500 block mb-1">Categoría existente</label>
           <select id="budget-category" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">O nueva categoría / renombrar (opcional)</label>
+          <input type="text" id="budget-custom-category" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Mascotas, Suscripciones..." />
         </div>
         <div>
           <label class="text-xs text-slate-500 block mb-1">Límite mensual</label>
@@ -410,14 +415,14 @@
     // REEMPLAZA ESTE BLOQUE CON TU firebaseConfig REAL DE LA CONSOLA DE FIREBASE
     // =========================================================================
 const firebaseConfig = {
-      apiKey: "AIzaSyC-aUHDHwidLrfu6U_g7qxy5I_NzgOuzvs",
-      authDomain: "finanzapro-e787f.firebaseapp.com",
-      projectId: "finanzapro-e787f",
-      storageBucket: "finanzapro-e787f.firebasestorage.app",
-      messagingSenderId: "1061324584825",
-      appId: "1:1061324584825:web:4d761101580e18bdae61a8",
-      measurementId: "G-5XRJR3Z6E4"
-    };
+  apiKey: "AIzaSyC-aUHDHwidLrfu6U_g7qxy5I_NzgOuzvs",
+  authDomain: "finanzapro-e787f.firebaseapp.com",
+  projectId: "finanzapro-e787f",
+  storageBucket: "finanzapro-e787f.firebasestorage.app",
+  messagingSenderId: "1061324584825",
+  appId: "1:1061324584825:web:4d761101580e18bdae61a8",
+  measurementId: "G-5XRJR3Z6E4"
+};
 
     const STORAGE_KEY = "finanzapro_state_v1";
     const CATEGORIES = {
@@ -429,6 +434,7 @@ const firebaseConfig = {
       transactions: [],
       goals: [],
       budgets: {},
+      budgetCategories: [],
       currency: "USD"
     };
 
@@ -440,7 +446,6 @@ const firebaseConfig = {
     let auth = null;
     let db = null;
 
-    // Inicializar Firebase de forma segura
     try {
       if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "TU_API_KEY") {
         const app = initializeApp(firebaseConfig);
@@ -452,7 +457,14 @@ const firebaseConfig = {
       console.error("Error inicializando Firebase:", err);
     }
 
-    // --- UTILIDADES ---
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function formatMoney(amount) {
       const symbols = { USD: "$", EUR: "€", VES: "Bs ", COP: "$", MXN: "$" };
       const prefix = symbols[state.currency] || "$";
@@ -485,18 +497,21 @@ const firebaseConfig = {
       }
     }
 
-    // --- PERSISTENCIA ---
+    function normalizeState(parsed = {}) {
+      return {
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        budgets: parsed.budgets && typeof parsed.budgets === "object" ? parsed.budgets : {},
+        budgetCategories: Array.isArray(parsed.budgetCategories) ? parsed.budgetCategories : [],
+        currency: parsed.currency || "USD"
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-            budgets: parsed.budgets || {},
-            currency: parsed.currency || "USD"
-          };
+          state = normalizeState(JSON.parse(raw));
         }
       } catch (e) {
         console.warn("No se pudo leer localStorage:", e);
@@ -521,7 +536,40 @@ const firebaseConfig = {
       }
     }
 
-    // --- NAVEGACIÓN ---
+    function getExpenseCategories() {
+      return [...new Set([
+        ...CATEGORIES.expense,
+        ...(state.budgetCategories || []),
+        ...Object.keys(state.budgets || {}),
+        ...state.transactions.filter(t => t.type === "expense").map(t => t.category).filter(Boolean)
+      ])];
+    }
+
+    function openBudgetModal(existingCategory = null) {
+      const titleEl = document.querySelector("#modal-budget h3");
+      const hiddenKey = document.getElementById("budget-editing-key");
+      const sel = document.getElementById("budget-category");
+      const customInput = document.getElementById("budget-custom-category");
+      const limitInput = document.getElementById("budget-limit");
+
+      const cats = getExpenseCategories();
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if (existingCategory) {
+        titleEl.textContent = "Editar Presupuesto";
+        hiddenKey.value = existingCategory;
+        sel.value = existingCategory;
+        customInput.value = existingCategory;
+        limitInput.value = state.budgets[existingCategory] ?? "";
+      } else {
+        titleEl.textContent = "Definir Presupuesto";
+        hiddenKey.value = "";
+        customInput.value = "";
+        limitInput.value = "";
+      }
+      openModal("modal-budget");
+    }
+
     function switchView(viewName) {
       const titles = {
         dashboard: "Panel Principal",
@@ -565,7 +613,6 @@ const firebaseConfig = {
       document.getElementById("filter-type").addEventListener("change", renderTransactions);
       document.getElementById("filter-category").addEventListener("change", renderTransactions);
 
-      // Modales
       const openTxModal = () => {
         document.getElementById("tx-date").value = new Date().toISOString().slice(0, 10);
         populateTxCategories();
@@ -575,18 +622,13 @@ const firebaseConfig = {
       document.getElementById("btn-new-tx-mobile").addEventListener("click", openTxModal);
       document.getElementById("btn-new-tx-page").addEventListener("click", openTxModal);
       document.getElementById("btn-new-goal").addEventListener("click", () => openModal("modal-goal"));
-      document.getElementById("btn-new-budget").addEventListener("click", () => {
-        const sel = document.getElementById("budget-category");
-        sel.innerHTML = CATEGORIES.expense.map(c => `<option value="${c}">${c}</option>`).join("");
-        openModal("modal-budget");
-      });
+      document.getElementById("btn-new-budget").addEventListener("click", () => openBudgetModal());
 
       document.querySelectorAll("[data-close]").forEach(btn => {
         btn.addEventListener("click", () => closeModal(btn.dataset.close));
       });
       document.getElementById("tx-type").addEventListener("change", populateTxCategories);
 
-      // Formularios
       document.getElementById("form-tx").addEventListener("submit", (e) => {
         e.preventDefault();
         const tx = {
@@ -620,11 +662,31 @@ const firebaseConfig = {
 
       document.getElementById("form-budget").addEventListener("submit", (e) => {
         e.preventDefault();
-        const cat = document.getElementById("budget-category").value;
+        const prevCat = document.getElementById("budget-editing-key").value;
+        const customCat = document.getElementById("budget-custom-category").value.trim();
+        const nextCat = customCat || document.getElementById("budget-category").value;
         const limit = parseFloat(document.getElementById("budget-limit").value);
-        state.budgets[cat] = limit;
+        if (!nextCat || Number.isNaN(limit) || limit <= 0) return;
+
+        if (!CATEGORIES.expense.includes(nextCat) && !state.budgetCategories.includes(nextCat)) {
+          state.budgetCategories.push(nextCat);
+        }
+
+        if (prevCat && prevCat !== nextCat) {
+          delete state.budgets[prevCat];
+          state.budgets[nextCat] = limit;
+          state.transactions.forEach(t => {
+            if (t.type === "expense" && t.category === prevCat) t.category = nextCat;
+          });
+          state.budgetCategories = state.budgetCategories.filter(c => c !== prevCat);
+        } else {
+          state.budgets[nextCat] = limit;
+        }
+
         e.target.reset();
+        document.getElementById("budget-editing-key").value = "";
         closeModal("modal-budget");
+        populateFilterCategories();
         saveState();
         updateAllViews();
       });
@@ -633,12 +695,12 @@ const firebaseConfig = {
       document.getElementById("btn-clear-local").addEventListener("click", () => {
         if (confirm("¿Seguro que deseas borrar los datos locales de este dispositivo?")) {
           localStorage.removeItem(STORAGE_KEY);
-          state = { transactions: [], goals: [], budgets: {}, currency: state.currency };
+          state = { transactions: [], goals: [], budgets: {}, budgetCategories: [], currency: state.currency };
+          populateFilterCategories();
           updateAllViews();
         }
       });
 
-      // Auth buttons
       document.getElementById("btn-google-login").addEventListener("click", async () => {
         if (!firebaseReady || !auth) {
           alert("Primero pega tu firebaseConfig real dentro del archivo index.html.");
@@ -673,16 +735,18 @@ const firebaseConfig = {
     function populateTxCategories() {
       const type = document.getElementById("tx-type").value;
       const sel = document.getElementById("tx-category");
-      sel.innerHTML = CATEGORIES[type].map(c => `<option value="${c}">${c}</option>`).join("");
+      const list = type === "expense" ? getExpenseCategories() : CATEGORIES.income;
+      sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
     }
 
     function populateFilterCategories() {
-      const all = [...new Set([...CATEGORIES.expense, ...CATEGORIES.income])];
+      const all = [...new Set([...getExpenseCategories(), ...CATEGORIES.income])];
       const sel = document.getElementById("filter-category");
-      sel.innerHTML = `<option value="all">Todas las categorías</option>` + all.map(c => `<option value="${c}">${c}</option>`).join("");
+      const current = sel.value;
+      sel.innerHTML = `<option value="all">Todas las categorías</option>` + all.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (all.includes(current)) sel.value = current;
     }
 
-    // --- RENDER ---
     function getSelectedMonth() {
       return document.getElementById("month-filter").value;
     }
@@ -706,6 +770,7 @@ const firebaseConfig = {
       document.getElementById("kpi-savings").textContent = formatMoney(totalSaved);
       document.getElementById("kpi-goals-count").textContent = `En ${state.goals.length} meta(s) activa(s)`;
 
+      populateFilterCategories();
       renderTransactions();
       renderGoals();
       renderBudgets();
@@ -739,9 +804,9 @@ const firebaseConfig = {
 
       tbody.innerHTML = filtered.map(t => `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <td class="px-4 py-3 whitespace-nowrap text-slate-500">${t.date}</td>
-          <td class="px-4 py-3 font-medium">${t.description}</td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 dark:bg-slate-800">${t.category}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-500">${escapeHtml(t.date)}</td>
+          <td class="px-4 py-3 font-medium">${escapeHtml(t.description)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 dark:bg-slate-800">${escapeHtml(t.category)}</span></td>
           <td class="px-4 py-3 text-xs">${t.type === "income" ? "Ingreso" : "Gasto"}</td>
           <td class="px-4 py-3 text-right font-semibold ${t.type === "income" ? "text-emerald-600" : "text-rose-600"}">
             ${t.type === "income" ? "+" : "-"}${formatMoney(t.amount)}
@@ -765,7 +830,7 @@ const firebaseConfig = {
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
             <div class="flex justify-between items-start">
               <div>
-                <h4 class="font-bold">${g.name}</h4>
+                <h4 class="font-bold">${escapeHtml(g.name)}</h4>
                 <p class="text-xs text-slate-400">${formatMoney(g.saved)} de ${formatMoney(g.target)}</p>
               </div>
               <button onclick="window.deleteGoal('${g.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button>
@@ -796,11 +861,15 @@ const firebaseConfig = {
           .reduce((a, b) => a + b.amount, 0);
         const pct = Math.min(100, Math.round((spent / limit) * 100));
         const over = spent > limit;
+        const encoded = encodeURIComponent(cat);
         return `
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
             <div class="flex justify-between items-center">
-              <h4 class="font-bold">${cat}</h4>
-              <button onclick="window.deleteBudget('${cat}')" class="text-xs text-rose-500 hover:underline">Quitar</button>
+              <h4 class="font-bold">${escapeHtml(cat)}</h4>
+              <div class="flex items-center gap-3 text-xs">
+                <button onclick="window.editBudget(decodeURIComponent('${encoded}'))" class="text-emerald-600 hover:underline font-medium">Editar</button>
+                <button onclick="window.deleteBudget(decodeURIComponent('${encoded}'))" class="text-rose-500 hover:underline">Quitar</button>
+              </div>
             </div>
             <p class="text-xs text-slate-500">${formatMoney(spent)} gastados de ${formatMoney(limit)}</p>
             <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -816,7 +885,6 @@ const firebaseConfig = {
       const textColor = isDark ? "#94a3b8" : "#64748b";
       const gridColor = isDark ? "#1e293b" : "#f1f5f9";
 
-      // Bar Chart últimos 6 meses
       const months = [];
       const incomes = [];
       const expenses = [];
@@ -850,7 +918,6 @@ const firebaseConfig = {
         }
       });
 
-      // Doughnut Chart mes actual
       const month = getSelectedMonth();
       const byCat = {};
       state.transactions
@@ -882,7 +949,7 @@ const firebaseConfig = {
 
     function exportCSV() {
       const headers = ["Fecha", "Descripcion", "Categoria", "Tipo", "Monto"];
-      const rows = state.transactions.map(t => [t.date, `"${t.description.replace(/"/g, '""')}"`, t.category, t.type, t.amount]);
+      const rows = state.transactions.map(t => [t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, t.type, t.amount]);
       const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -893,7 +960,6 @@ const firebaseConfig = {
       URL.revokeObjectURL(url);
     }
 
-    // Acciones globales para botones inline
     window.deleteTx = (id) => {
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
@@ -911,13 +977,13 @@ const firebaseConfig = {
         if (g) { g.saved += val; saveState(); updateAllViews(); }
       }
     };
+    window.editBudget = (cat) => openBudgetModal(cat);
     window.deleteBudget = (cat) => {
       delete state.budgets[cat];
       saveState();
       updateAllViews();
     };
 
-    // --- AUTH STATE ---
     if (firebaseReady && auth) {
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
@@ -937,13 +1003,7 @@ const firebaseConfig = {
 
           unsubscribeDoc = onSnapshot(doc(db, "users", user.uid), (snap) => {
             if (snap.exists()) {
-              const data = snap.data();
-              state = {
-                transactions: Array.isArray(data.transactions) ? data.transactions : [],
-                goals: Array.isArray(data.goals) ? data.goals : [],
-                budgets: data.budgets || {},
-                currency: data.currency || "USD"
-              };
+              state = normalizeState(snap.data());
               document.getElementById("currency-select").value = state.currency;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               updateAllViews();
@@ -965,7 +1025,6 @@ const firebaseConfig = {
       });
     }
 
-    // --- ARRANQUE ---
     const now = new Date();
     document.getElementById("month-filter").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     applyTheme();
