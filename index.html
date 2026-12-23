@@ -290,7 +290,6 @@
 
         <!-- 5. NUTRITION / WEEKLY MEAL MANAGEMENT -->
         <section id="view-nutrition" class="view-section space-y-6">
-          <!-- Budget Connection Banner -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex flex-wrap gap-3 items-center justify-between">
               <div>
@@ -337,7 +336,6 @@
             </div>
           </div>
 
-          <!-- Week Navigation & Macros Target -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between">
               <div>
@@ -366,10 +364,8 @@
             </div>
           </div>
 
-          <!-- Weekly Days Grid -->
           <div id="meal-week-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
-          <!-- Shopping List & Log Expense -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex flex-wrap gap-3 items-center justify-between">
               <div>
@@ -749,6 +745,33 @@ const firebaseConfig = {
       }
     }
 
+    // Firestore no admite arrays anidados ([[], []...]), por eso se serializa cada semana como objeto por día
+    function weeksToFirestoreMap(weeks = {}) {
+      const out = {};
+      Object.entries(weeks).forEach(([weekKey, days]) => {
+        const dayMap = {};
+        if (Array.isArray(days)) {
+          for (let i = 0; i < 7; i++) dayMap[String(i)] = Array.isArray(days[i]) ? days[i] : [];
+        } else if (days && typeof days === "object") {
+          for (let i = 0; i < 7; i++) dayMap[String(i)] = Array.isArray(days[String(i)]) ? days[String(i)] : [];
+        }
+        out[weekKey] = dayMap;
+      });
+      return out;
+    }
+
+    function firestoreMapToWeeks(weeks = {}) {
+      const out = {};
+      Object.entries(weeks).forEach(([weekKey, days]) => {
+        if (Array.isArray(days)) {
+          out[weekKey] = Array.from({ length: 7 }, (_, i) => (Array.isArray(days[i]) ? days[i] : []));
+        } else if (days && typeof days === "object") {
+          out[weekKey] = Array.from({ length: 7 }, (_, i) => (Array.isArray(days[String(i)]) ? days[String(i)] : []));
+        }
+      });
+      return out;
+    }
+
     function normalizeState(parsed = {}) {
       const legacyCustom = Array.isArray(parsed.budgetCategories) ? parsed.budgetCategories : [];
       const expenseCats = Array.isArray(parsed.categories?.expense)
@@ -770,8 +793,12 @@ const firebaseConfig = {
             carbs: Number(parsed.nutrition?.targets?.carbs) || 220,
             fat: Number(parsed.nutrition?.targets?.fat) || 65
           },
-          weeks: parsed.nutrition?.weeks && typeof parsed.nutrition.weeks === "object" ? parsed.nutrition.weeks : {},
-          shoppingByWeek: parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object" ? parsed.nutrition.shoppingByWeek : {}
+          weeks: parsed.nutrition?.weeks && typeof parsed.nutrition.weeks === "object"
+            ? firestoreMapToWeeks(parsed.nutrition.weeks)
+            : {},
+          shoppingByWeek: parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object"
+            ? parsed.nutrition.shoppingByWeek
+            : {}
         },
         currency: parsed.currency || "USD"
       };
@@ -794,6 +821,10 @@ const firebaseConfig = {
           setSyncStatus("syncing", "Sincronizando...");
           await setDoc(doc(db, "users", currentUser.uid), {
             ...state,
+            nutrition: {
+              ...state.nutrition,
+              weeks: weeksToFirestoreMap(state.nutrition.weeks)
+            },
             updatedAt: new Date().toISOString()
           });
           setSyncStatus("online", "Conectado");
@@ -823,7 +854,7 @@ const firebaseConfig = {
     }
 
     function ensureWeekData(weekKey) {
-      if (!state.nutrition.weeks[weekKey]) {
+      if (!Array.isArray(state.nutrition.weeks[weekKey])) {
         state.nutrition.weeks[weekKey] = [[], [], [], [], [], [], []];
       }
       if (!Array.isArray(state.nutrition.shoppingByWeek[weekKey])) {
@@ -1059,7 +1090,6 @@ const firebaseConfig = {
       document.getElementById("filter-type").addEventListener("change", renderTransactions);
       document.getElementById("filter-category").addEventListener("change", renderTransactions);
 
-      // Categorías
       document.getElementById("btn-manage-cats-tx").addEventListener("click", () => {
         const t = document.getElementById("filter-type").value;
         openCategoryManager(t === "income" ? "income" : "expense");
@@ -1082,7 +1112,6 @@ const firebaseConfig = {
         }
       });
 
-      // Modales principales
       const openTxModal = (presetCategory = null, presetAmount = "") => {
         document.getElementById("tx-date").value = new Date().toISOString().slice(0, 10);
         populateTxCategories();
@@ -1096,7 +1125,6 @@ const firebaseConfig = {
       document.getElementById("btn-new-goal").addEventListener("click", () => openModal("modal-goal"));
       document.getElementById("btn-new-budget").addEventListener("click", () => openBudgetModal());
 
-      // Nutrición acciones
       document.getElementById("btn-edit-food-budget").addEventListener("click", () => openBudgetModal(FOOD_CATEGORY));
       document.getElementById("btn-quick-food-expense").addEventListener("click", () => openTxModal(FOOD_CATEGORY));
       document.getElementById("btn-prev-week").addEventListener("click", () => { weekOffset -= 1; renderNutrition(); });
