@@ -114,11 +114,11 @@
             <span id="sync-text">Sin conexión</span>
           </button>
 
-          <button id="btn-theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 transition" title="Cambiar tema">
+          <button id="btn-theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Cambiar tema">
             <i data-lucide="moon" class="w-4 h-4"></i>
           </button>
 
-          <button id="btn-export-csv" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+          <button id="btn-export-csv" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
           </button>
         </div>
@@ -369,26 +369,30 @@
 
           <div id="meal-week-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
-          <!-- BASE DE ALIMENTOS POR UNIDAD / GRAMOS -->
+          <!-- BASE DE ALIMENTOS POR GRAMOS O UNIDAD -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex flex-wrap gap-3 items-center justify-between">
               <div>
                 <h3 class="font-bold text-base">Base de Alimentos (Por Unidad / Gramos)</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Guarda el aporte por base (ej. 100 g de pollo: 192 kcal, 19g proteína, 13g grasa) y calcula automáticamente en tus comidas.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Elige si la base es por <strong>Gramos (g)</strong> (ej. 100 g de pollo) o por <strong>Unidad (ud)</strong> (ej. 1 huevo).</p>
               </div>
               <button id="btn-seed-foods" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
                 Cargar ejemplos base
               </button>
             </div>
 
-            <form id="form-food-catalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
-              <input type="text" id="food-name" required placeholder="Alimento (ej: Pollo)" class="lg:col-span-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
-              <input type="number" step="1" min="1" id="food-base-grams" value="100" required placeholder="Base (g)" title="Gramos o unidad de referencia" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+            <form id="form-food-catalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2">
+              <input type="text" id="food-name" required placeholder="Alimento (ej: Huevos)" class="lg:col-span-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <select id="food-unit" title="Tipo de base" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2">
+                <option value="grams">Gramos (g)</option>
+                <option value="unit">Unidad (ud)</option>
+              </select>
+              <input type="number" step="0.1" min="0.1" id="food-base-grams" value="100" required title="Cantidad de referencia (ej. 100 g o 1 ud)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
               <input type="number" step="0.1" min="0" id="food-kcal" required placeholder="Kcal" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
               <input type="number" step="0.1" min="0" id="food-protein" required placeholder="Prot (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
               <input type="number" step="0.1" min="0" id="food-carbs" value="0" placeholder="Carbs (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
               <input type="number" step="0.1" min="0" id="food-fat" required placeholder="Grasas (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
-              <div class="sm:col-span-2 lg:col-span-7 flex flex-wrap gap-2 items-center justify-between pt-1">
+              <div class="sm:col-span-2 lg:col-span-8 flex flex-wrap gap-2 items-center justify-between pt-1">
                 <div class="flex items-center gap-2 text-xs text-slate-500">
                   <span>Costo estimado por base:</span>
                   <input type="number" step="0.01" min="0" id="food-cost" value="0" class="w-28 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5" />
@@ -402,15 +406,15 @@
             <div id="food-catalog-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
 
-          <!-- LISTA DE COMPRAS ESTÁNDAR -->
+          <!-- LISTA DE COMPRAS AUTO-LLENADA DESDE LAS COMIDAS -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex flex-wrap gap-3 items-center justify-between">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <h3 class="font-bold text-base">Lista de Compras Estándar de la Semana</h3>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800">Fija todas las semanas</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800">Auto-suma del menú</span>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Lo que agregues o edites aquí se mantiene fijo en todas las semanas; solo el check de comprado es por semana.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Se llena automáticamente con la suma de las comidas de todos los días (y puedes agregar ítems manuales).</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-sync-shopping" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
@@ -588,7 +592,7 @@
     </div>
   </div>
 
-  <!-- MODAL: MEAL (CON CÁLCULO AUTOMÁTICO DESDE BASE DE ALIMENTOS) -->
+  <!-- MODAL: MEAL -->
   <div id="modal-meal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
@@ -629,13 +633,13 @@
             <select id="meal-food-select" class="col-span-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2">
               <option value="">— Manual / Sin alimento base —</option>
             </select>
-            <input type="number" step="1" min="1" id="meal-grams" placeholder="Gramos" class="text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2" />
+            <input type="number" step="0.5" min="0.5" id="meal-grams" placeholder="Gramos / Ud" class="text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2" />
           </div>
         </div>
 
         <div>
           <label class="text-xs text-slate-500 block mb-1">Platillo / Descripción</label>
-          <input type="text" id="meal-name" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Pollo (180g) con arroz" />
+          <input type="text" id="meal-name" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Pollo (180g) o Huevos (3 ud)" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -724,10 +728,10 @@ const firebaseConfig = {
     };
 
     const SEED_FOODS = [
-      { id: "seed-pollo", name: "Pollo", baseGrams: 100, kcal: 192, protein: 19, carbs: 0, fat: 13, cost: 0.9 },
-      { id: "seed-arroz", name: "Arroz cocido", baseGrams: 100, kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, cost: 0.25 },
-      { id: "seed-huevos", name: "Huevos", baseGrams: 100, kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, cost: 0.6 },
-      { id: "seed-queso", name: "Queso blanco", baseGrams: 100, kcal: 264, protein: 18, carbs: 2.5, fat: 20, cost: 1.1 }
+      { id: "seed-pollo", name: "Pollo", unit: "grams", baseGrams: 100, kcal: 192, protein: 19, carbs: 0, fat: 13, cost: 0.9 },
+      { id: "seed-arroz", name: "Arroz cocido", unit: "grams", baseGrams: 100, kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, cost: 0.25 },
+      { id: "seed-huevos", name: "Huevos", unit: "unit", baseGrams: 1, kcal: 73, protein: 6.3, carbs: 0.4, fat: 5, cost: 0.22 },
+      { id: "seed-queso", name: "Queso blanco", unit: "grams", baseGrams: 100, kcal: 264, protein: 18, carbs: 2.5, fat: 20, cost: 1.1 }
     ];
 
     let state = {
@@ -788,6 +792,11 @@ const firebaseConfig = {
       return Math.round((Number(n) || 0) * 10) / 10;
     }
 
+    function formatFoodBase(food) {
+      const unit = food.unit === "unit" ? "ud" : "g";
+      return `Cada ${Number(food.baseGrams || (unit === "ud" ? 1 : 100))} ${unit}`;
+    }
+
     function applyTheme() {
       const saved = localStorage.getItem("theme");
       document.documentElement.classList.toggle("dark", saved === "dark");
@@ -838,7 +847,6 @@ const firebaseConfig = {
         ? [...new Set(parsed.categories.income)]
         : [...DEFAULT_CATEGORIES.income];
 
-      // Migración compatible desde semanas anteriores si no existe template
       let templateDays = Array.from({ length: 7 }, () => []);
       let templateShopping = [];
 
@@ -851,16 +859,15 @@ const firebaseConfig = {
 
       if (Array.isArray(parsed.nutrition?.template?.shopping)) {
         templateShopping = parsed.nutrition.template.shopping;
-      } else if (parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object") {
-        const firstShop = Object.values(parsed.nutrition.shoppingByWeek).find(arr => Array.isArray(arr) && arr.length > 0);
-        if (firstShop) {
-          templateShopping = firstShop.map(item => ({
-            id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: item.name,
-            cost: Number(item.cost || 0)
-          }));
-        }
       }
+
+      const foods = Array.isArray(parsed.nutrition?.foods)
+        ? parsed.nutrition.foods.map(f => ({
+            ...f,
+            unit: f.unit === "unit" ? "unit" : "grams",
+            baseGrams: Number(f.baseGrams) || (f.unit === "unit" ? 1 : 100)
+          }))
+        : [];
 
       return {
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
@@ -874,7 +881,7 @@ const firebaseConfig = {
             carbs: Number(parsed.nutrition?.targets?.carbs) || 220,
             fat: Number(parsed.nutrition?.targets?.fat) || 65
           },
-          foods: Array.isArray(parsed.nutrition?.foods) ? parsed.nutrition.foods : [],
+          foods,
           template: {
             days: templateDays,
             shopping: templateShopping
@@ -921,7 +928,7 @@ const firebaseConfig = {
       }
     }
 
-    // --- SEMANA Y NUTRICIÓN ---
+    // --- SEMANA, ALIMENTOS Y LISTA AUTO-SUMADA ---
     function getWeekStartDate(offset = 0) {
       const base = new Date();
       const day = base.getDay();
@@ -945,11 +952,51 @@ const firebaseConfig = {
       }
     }
 
+    function rebuildShoppingFromMeals({ preserveManual = true } = {}) {
+      const grouped = new Map();
+      const foodsById = new Map((state.nutrition.foods || []).map(f => [f.id, f]));
+
+      state.nutrition.template.days.flat().forEach(meal => {
+        const linkedFood = meal.foodId ? foodsById.get(meal.foodId) : null;
+        const unit = meal.unit === "unit" || linkedFood?.unit === "unit" ? "ud" : "g";
+        const qty = Number(meal.grams || 0);
+        const baseName = linkedFood ? linkedFood.name : meal.name;
+        const key = linkedFood ? `food:${linkedFood.id}` : `meal:${baseName.toLowerCase().trim()}`;
+
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            id: `auto-${key.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
+            name: baseName,
+            qty: 0,
+            unit,
+            cost: 0,
+            auto: true
+          });
+        }
+        const entry = grouped.get(key);
+        if (qty > 0) entry.qty += qty;
+        entry.cost += Number(meal.cost || 0);
+      });
+
+      const autoItems = Array.from(grouped.values()).map(entry => ({
+        id: entry.id,
+        name: entry.qty > 0 ? `${entry.name} (${round1(entry.qty)} ${entry.unit})` : entry.name,
+        cost: round1(entry.cost),
+        auto: true
+      }));
+
+      const manualItems = preserveManual
+        ? (state.nutrition.template.shopping || []).filter(i => !i.auto)
+        : [];
+
+      state.nutrition.template.shopping = [...autoItems, ...manualItems];
+    }
+
     function populateMealFoodSelect() {
       const sel = document.getElementById("meal-food-select");
       const foods = state.nutrition.foods || [];
       sel.innerHTML = `<option value="">— Manual / Sin alimento base —</option>` + foods.map(f =>
-        `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${f.kcal} kcal / ${f.baseGrams}g)</option>`
+        `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${f.kcal} kcal / ${formatFoodBase(f).replace("Cada ", "")})</option>`
       ).join("");
     }
 
@@ -965,6 +1012,7 @@ const firebaseConfig = {
         const carbs = round1(Number(food.carbs || 0) * factor);
         const fat = round1(Number(food.fat || 0) * factor);
         const cost = round1(Number(food.cost || 0) * factor);
+        const unitLabel = food.unit === "unit" ? "ud" : "g";
 
         document.getElementById("meal-kcal").value = kcal;
         document.getElementById("meal-protein").value = protein;
@@ -974,7 +1022,7 @@ const firebaseConfig = {
 
         const nameInput = document.getElementById("meal-name");
         if (!nameInput.dataset.manual || nameInput.value.trim() === "") {
-          nameInput.value = `${food.name} (${grams}g)`;
+          nameInput.value = `${food.name} (${grams}${unitLabel})`;
         }
         document.getElementById("meal-calc-summary").textContent = `${kcal} kcal · ${protein}g P · ${fat}g G`;
       } else {
@@ -1077,7 +1125,7 @@ const firebaseConfig = {
       const container = document.getElementById("food-catalog-container");
       const foods = state.nutrition.foods || [];
       if (foods.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-5 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Aún no tienes alimentos guardados. Agrega uno arriba (ej. Pollo por cada 100g) o haz clic en "Cargar ejemplos base".</div>`;
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-5 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Aún no tienes alimentos guardados. Agrega uno arriba (ej. 100 g de Pollo o 1 ud de Huevos) o haz clic en "Cargar ejemplos base".</div>`;
         return;
       }
       container.innerHTML = foods.map(f => `
@@ -1085,7 +1133,7 @@ const firebaseConfig = {
           <div class="flex items-start justify-between gap-2">
             <div>
               <h4 class="font-bold text-sm">${escapeHtml(f.name)}</h4>
-              <p class="text-[11px] text-slate-500">Cada ${Number(f.baseGrams || 100)} g · ${formatMoney(f.cost || 0)}</p>
+              <p class="text-[11px] text-slate-500">${formatFoodBase(f)} · ${formatMoney(f.cost || 0)}</p>
             </div>
             <button onclick="window.deleteFoodItem('${f.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button>
           </div>
@@ -1105,7 +1153,7 @@ const firebaseConfig = {
       const items = state.nutrition.template.shopping || [];
       const container = document.getElementById("shopping-list-container");
       if (items.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Lista vacía. Importa desde tu menú estándar o agrega un item.</p>`;
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Lista vacía. Agrega comidas en la semana o haz clic en "Importar desde menú".</p>`;
         return;
       }
 
@@ -1285,16 +1333,29 @@ const firebaseConfig = {
       document.getElementById("btn-next-week").addEventListener("click", () => { weekOffset += 1; renderNutrition(); });
       document.getElementById("btn-new-meal").addEventListener("click", () => window.openMealModalForDay(0));
 
-      // Base de alimentos
+      // Selector Gramos / Unidad en Base de Alimentos
+      document.getElementById("food-unit").addEventListener("change", (e) => {
+        const baseInput = document.getElementById("food-base-grams");
+        if (e.target.value === "unit") {
+          baseInput.value = "1";
+          baseInput.placeholder = "Base (ud)";
+        } else {
+          baseInput.value = "100";
+          baseInput.placeholder = "Base (g)";
+        }
+      });
+
       document.getElementById("form-food-catalog").addEventListener("submit", (e) => {
         e.preventDefault();
         const name = document.getElementById("food-name").value.trim();
-        const baseGrams = parseFloat(document.getElementById("food-base-grams").value) || 100;
+        const unit = document.getElementById("food-unit").value === "unit" ? "unit" : "grams";
+        const baseGrams = parseFloat(document.getElementById("food-base-grams").value) || (unit === "unit" ? 1 : 100);
         if (!name || baseGrams <= 0) return;
 
         state.nutrition.foods.push({
           id: `food-${Date.now()}`,
           name,
+          unit,
           baseGrams,
           kcal: parseFloat(document.getElementById("food-kcal").value) || 0,
           protein: parseFloat(document.getElementById("food-protein").value) || 0,
@@ -1303,6 +1364,7 @@ const firebaseConfig = {
           cost: parseFloat(document.getElementById("food-cost").value) || 0
         });
         e.target.reset();
+        document.getElementById("food-unit").value = "grams";
         document.getElementById("food-base-grams").value = "100";
         document.getElementById("food-carbs").value = "0";
         document.getElementById("food-cost").value = "0";
@@ -1324,8 +1386,8 @@ const firebaseConfig = {
         const foodId = document.getElementById("meal-food-select").value;
         const food = (state.nutrition.foods || []).find(f => f.id === foodId);
         document.getElementById("meal-name").dataset.manual = "";
-        if (food && !document.getElementById("meal-grams").value) {
-          document.getElementById("meal-grams").value = String(food.baseGrams || 100);
+        if (food) {
+          document.getElementById("meal-grams").value = String(food.baseGrams || (food.unit === "unit" ? 1 : 100));
         }
         recalculateMealFromFood();
       });
@@ -1362,11 +1424,15 @@ const firebaseConfig = {
       document.getElementById("form-meal").addEventListener("submit", (e) => {
         e.preventDefault();
         const dayIdx = Number(document.getElementById("meal-day").value);
+        const foodId = document.getElementById("meal-food-select").value || null;
+        const food = foodId ? (state.nutrition.foods || []).find(f => f.id === foodId) : null;
+
         state.nutrition.template.days[dayIdx].push({
           id: Date.now().toString(),
           slot: document.getElementById("meal-slot").value,
           name: document.getElementById("meal-name").value.trim(),
-          foodId: document.getElementById("meal-food-select").value || null,
+          foodId,
+          unit: food?.unit || "grams",
           grams: parseFloat(document.getElementById("meal-grams").value) || null,
           cost: parseFloat(document.getElementById("meal-cost").value) || 0,
           kcal: parseFloat(document.getElementById("meal-kcal").value) || 0,
@@ -1374,6 +1440,7 @@ const firebaseConfig = {
           carbs: parseFloat(document.getElementById("meal-carbs").value) || 0,
           fat: parseFloat(document.getElementById("meal-fat").value) || 0
         });
+        rebuildShoppingFromMeals({ preserveManual: true });
         e.target.reset();
         document.getElementById("meal-name").dataset.manual = "";
         closeModal("modal-meal");
@@ -1385,7 +1452,7 @@ const firebaseConfig = {
         const name = document.getElementById("shop-item-name").value.trim();
         const cost = parseFloat(document.getElementById("shop-item-cost").value) || 0;
         if (!name) return;
-        state.nutrition.template.shopping.push({ id: Date.now().toString(), name, cost });
+        state.nutrition.template.shopping.push({ id: `manual-${Date.now()}`, name, cost, auto: false });
         document.getElementById("shop-item-name").value = "";
         document.getElementById("shop-item-cost").value = "";
         saveState();
@@ -1393,18 +1460,7 @@ const firebaseConfig = {
       });
 
       document.getElementById("btn-sync-shopping").addEventListener("click", () => {
-        const existingNames = new Set(state.nutrition.template.shopping.map(i => i.name.toLowerCase()));
-        state.nutrition.template.days.flat().forEach(meal => {
-          const label = `${meal.slot}: ${meal.name}`;
-          if (!existingNames.has(label.toLowerCase())) {
-            state.nutrition.template.shopping.push({
-              id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              name: label,
-              cost: Number(meal.cost || 0)
-            });
-            existingNames.add(label.toLowerCase());
-          }
-        });
+        rebuildShoppingFromMeals({ preserveManual: true });
         saveState();
         renderNutrition();
       });
@@ -1722,6 +1778,7 @@ const firebaseConfig = {
     };
     window.deleteMeal = (dayIdx, mealId) => {
       state.nutrition.template.days[dayIdx] = state.nutrition.template.days[dayIdx].filter(m => m.id !== mealId);
+      rebuildShoppingFromMeals({ preserveManual: true });
       saveState(); renderNutrition();
     };
     window.logMealExpense = (dayIdx, mealId) => {
