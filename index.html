@@ -227,9 +227,14 @@
                 <option value="all">Todas las categorías</option>
               </select>
             </div>
-            <button id="btn-new-tx-page" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
-              <i data-lucide="plus" class="w-4 h-4"></i> Agregar
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-manage-cats-tx" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                <i data-lucide="tags" class="w-4 h-4"></i> Categorías
+              </button>
+              <button id="btn-new-tx-page" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Agregar
+              </button>
+            </div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
@@ -264,10 +269,15 @@
         <!-- 4. BUDGETS -->
         <section id="view-budgets" class="view-section space-y-4">
           <div class="flex flex-wrap gap-3 justify-between items-center">
-            <p class="text-sm text-slate-500 dark:text-slate-400">Crea, edita categorías y asigna un límite mensual por gasto.</p>
-            <button id="btn-new-budget" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
-              <i data-lucide="plus" class="w-4 h-4"></i> Definir Presupuesto
-            </button>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Crea, edita o elimina categorías y asigna un límite mensual por gasto.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-manage-cats-budgets" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                <i data-lucide="tags" class="w-4 h-4"></i> Categorías
+              </button>
+              <button id="btn-new-budget" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Definir Presupuesto
+              </button>
+            </div>
           </div>
           <div id="budgets-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
@@ -340,7 +350,10 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-slate-500 block mb-1">Categoría</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-slate-500">Categoría</label>
+              <button type="button" id="btn-manage-cats-modal" class="text-[11px] text-emerald-600 hover:underline font-medium">Gestionar</button>
+            </div>
             <select id="tx-category" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2"></select>
           </div>
           <div>
@@ -406,6 +419,29 @@
     </div>
   </div>
 
+  <!-- MODAL: CATEGORIES MANAGER -->
+  <div id="modal-categories" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">Gestionar Categorías</h3>
+        <button data-close="modal-categories" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="flex gap-2">
+        <select id="cat-manager-type" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+          <option value="expense">Gastos / Presupuestos</option>
+          <option value="income">Ingresos</option>
+        </select>
+        <input type="text" id="cat-new-name" placeholder="Nueva categoría..." class="flex-1 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+        <button type="button" id="btn-add-category" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">Agregar</button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400">Al editar o eliminar una categoría, los cambios se aplican en Transacciones, Nueva Transacción y Presupuestos.</p>
+
+      <div id="cat-manager-list" class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -425,7 +461,7 @@ const firebaseConfig = {
 };
 
     const STORAGE_KEY = "finanzapro_state_v1";
-    const CATEGORIES = {
+    const DEFAULT_CATEGORIES = {
       expense: ["Alimentación", "Transporte", "Vivienda", "Servicios", "Salud", "Ocio", "Educación", "Otros"],
       income: ["Salario", "Freelance", "Negocio", "Inversiones", "Otros"]
     };
@@ -434,7 +470,10 @@ const firebaseConfig = {
       transactions: [],
       goals: [],
       budgets: {},
-      budgetCategories: [],
+      categories: {
+        expense: [...DEFAULT_CATEGORIES.expense],
+        income: [...DEFAULT_CATEGORIES.income]
+      },
       currency: "USD"
     };
 
@@ -498,11 +537,19 @@ const firebaseConfig = {
     }
 
     function normalizeState(parsed = {}) {
+      const legacyCustom = Array.isArray(parsed.budgetCategories) ? parsed.budgetCategories : [];
+      const expenseCats = Array.isArray(parsed.categories?.expense)
+        ? [...new Set([...parsed.categories.expense, ...legacyCustom])]
+        : [...new Set([...DEFAULT_CATEGORIES.expense, ...legacyCustom])];
+      const incomeCats = Array.isArray(parsed.categories?.income)
+        ? [...new Set(parsed.categories.income)]
+        : [...DEFAULT_CATEGORIES.income];
+
       return {
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
         goals: Array.isArray(parsed.goals) ? parsed.goals : [],
         budgets: parsed.budgets && typeof parsed.budgets === "object" ? parsed.budgets : {},
-        budgetCategories: Array.isArray(parsed.budgetCategories) ? parsed.budgetCategories : [],
+        categories: { expense: expenseCats, income: incomeCats },
         currency: parsed.currency || "USD"
       };
     }
@@ -536,13 +583,50 @@ const firebaseConfig = {
       }
     }
 
-    function getExpenseCategories() {
+    function getCategoriesByType(type) {
+      const base = state.categories?.[type] || [];
+      if (type === "expense") {
+        return [...new Set([
+          ...base,
+          ...Object.keys(state.budgets || {}),
+          ...state.transactions.filter(t => t.type === "expense").map(t => t.category).filter(Boolean)
+        ])];
+      }
       return [...new Set([
-        ...CATEGORIES.expense,
-        ...(state.budgetCategories || []),
-        ...Object.keys(state.budgets || {}),
-        ...state.transactions.filter(t => t.type === "expense").map(t => t.category).filter(Boolean)
+        ...base,
+        ...state.transactions.filter(t => t.type === "income").map(t => t.category).filter(Boolean)
       ])];
+    }
+
+    function openCategoryManager(defaultType = "expense") {
+      document.getElementById("cat-manager-type").value = defaultType;
+      document.getElementById("cat-new-name").value = "";
+      renderCategoryManagerList();
+      openModal("modal-categories");
+    }
+
+    function renderCategoryManagerList() {
+      const type = document.getElementById("cat-manager-type").value;
+      const list = state.categories[type] || [];
+      const container = document.getElementById("cat-manager-list");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">No hay categorías en este apartado.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(cat => {
+        const encoded = encodeURIComponent(cat);
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white dark:bg-slate-900">
+            <span class="text-sm font-medium">${escapeHtml(cat)}</span>
+            <div class="flex items-center gap-2 text-xs">
+              <button type="button" onclick="window.renameCategory('${type}', decodeURIComponent('${encoded}'))" class="text-emerald-600 hover:underline font-medium">Editar</button>
+              <button type="button" onclick="window.removeCategory('${type}', decodeURIComponent('${encoded}'))" class="text-rose-500 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function openBudgetModal(existingCategory = null) {
@@ -552,7 +636,7 @@ const firebaseConfig = {
       const customInput = document.getElementById("budget-custom-category");
       const limitInput = document.getElementById("budget-limit");
 
-      const cats = getExpenseCategories();
+      const cats = getCategoriesByType("expense");
       sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 
       if (existingCategory) {
@@ -613,6 +697,30 @@ const firebaseConfig = {
       document.getElementById("filter-type").addEventListener("change", renderTransactions);
       document.getElementById("filter-category").addEventListener("change", renderTransactions);
 
+      // Gestor de categorías
+      document.getElementById("btn-manage-cats-tx").addEventListener("click", () => {
+        const t = document.getElementById("filter-type").value;
+        openCategoryManager(t === "income" ? "income" : "expense");
+      });
+      document.getElementById("btn-manage-cats-budgets").addEventListener("click", () => openCategoryManager("expense"));
+      document.getElementById("btn-manage-cats-modal").addEventListener("click", () => {
+        openCategoryManager(document.getElementById("tx-type").value);
+      });
+      document.getElementById("cat-manager-type").addEventListener("change", renderCategoryManagerList);
+      document.getElementById("btn-add-category").addEventListener("click", () => {
+        const type = document.getElementById("cat-manager-type").value;
+        const name = document.getElementById("cat-new-name").value.trim();
+        if (!name) return;
+        if (!state.categories[type].includes(name)) {
+          state.categories[type].push(name);
+          document.getElementById("cat-new-name").value = "";
+          saveState();
+          renderCategoryManagerList();
+          populateTxCategories();
+          populateFilterCategories();
+        }
+      });
+
       const openTxModal = () => {
         document.getElementById("tx-date").value = new Date().toISOString().slice(0, 10);
         populateTxCategories();
@@ -668,8 +776,8 @@ const firebaseConfig = {
         const limit = parseFloat(document.getElementById("budget-limit").value);
         if (!nextCat || Number.isNaN(limit) || limit <= 0) return;
 
-        if (!CATEGORIES.expense.includes(nextCat) && !state.budgetCategories.includes(nextCat)) {
-          state.budgetCategories.push(nextCat);
+        if (!state.categories.expense.includes(nextCat)) {
+          state.categories.expense.push(nextCat);
         }
 
         if (prevCat && prevCat !== nextCat) {
@@ -678,7 +786,7 @@ const firebaseConfig = {
           state.transactions.forEach(t => {
             if (t.type === "expense" && t.category === prevCat) t.category = nextCat;
           });
-          state.budgetCategories = state.budgetCategories.filter(c => c !== prevCat);
+          state.categories.expense = state.categories.expense.filter(c => c !== prevCat);
         } else {
           state.budgets[nextCat] = limit;
         }
@@ -686,7 +794,6 @@ const firebaseConfig = {
         e.target.reset();
         document.getElementById("budget-editing-key").value = "";
         closeModal("modal-budget");
-        populateFilterCategories();
         saveState();
         updateAllViews();
       });
@@ -695,8 +802,13 @@ const firebaseConfig = {
       document.getElementById("btn-clear-local").addEventListener("click", () => {
         if (confirm("¿Seguro que deseas borrar los datos locales de este dispositivo?")) {
           localStorage.removeItem(STORAGE_KEY);
-          state = { transactions: [], goals: [], budgets: {}, budgetCategories: [], currency: state.currency };
-          populateFilterCategories();
+          state = {
+            transactions: [],
+            goals: [],
+            budgets: {},
+            categories: { expense: [...DEFAULT_CATEGORIES.expense], income: [...DEFAULT_CATEGORIES.income] },
+            currency: state.currency
+          };
           updateAllViews();
         }
       });
@@ -735,12 +847,12 @@ const firebaseConfig = {
     function populateTxCategories() {
       const type = document.getElementById("tx-type").value;
       const sel = document.getElementById("tx-category");
-      const list = type === "expense" ? getExpenseCategories() : CATEGORIES.income;
+      const list = getCategoriesByType(type);
       sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
     }
 
     function populateFilterCategories() {
-      const all = [...new Set([...getExpenseCategories(), ...CATEGORIES.income])];
+      const all = [...new Set([...getCategoriesByType("expense"), ...getCategoriesByType("income")])];
       const sel = document.getElementById("filter-category");
       const current = sel.value;
       sel.innerHTML = `<option value="all">Todas las categorías</option>` + all.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -771,6 +883,7 @@ const firebaseConfig = {
       document.getElementById("kpi-goals-count").textContent = `En ${state.goals.length} meta(s) activa(s)`;
 
       populateFilterCategories();
+      populateTxCategories();
       renderTransactions();
       renderGoals();
       renderBudgets();
@@ -960,6 +1073,43 @@ const firebaseConfig = {
       URL.revokeObjectURL(url);
     }
 
+    window.renameCategory = (type, oldName) => {
+      const nextName = prompt("Nuevo nombre para la categoría:", oldName);
+      if (!nextName) return;
+      const clean = nextName.trim();
+      if (!clean || clean === oldName) return;
+
+      const list = state.categories[type] || [];
+      if (list.includes(clean)) {
+        alert("Ya existe una categoría con ese nombre.");
+        return;
+      }
+
+      state.categories[type] = list.map(c => (c === oldName ? clean : c));
+      state.transactions.forEach(t => {
+        if (t.type === type && t.category === oldName) t.category = clean;
+      });
+      if (type === "expense" && Object.prototype.hasOwnProperty.call(state.budgets, oldName)) {
+        state.budgets[clean] = state.budgets[oldName];
+        delete state.budgets[oldName];
+      }
+
+      saveState();
+      renderCategoryManagerList();
+      updateAllViews();
+    };
+
+    window.removeCategory = (type, name) => {
+      if (!confirm(`¿Eliminar la categoría "${name}"? Las transacciones existentes conservarán su etiqueta o pasarán a "Otros".`)) return;
+      state.categories[type] = (state.categories[type] || []).filter(c => c !== name);
+      if (type === "expense") {
+        delete state.budgets[name];
+      }
+      saveState();
+      renderCategoryManagerList();
+      updateAllViews();
+    };
+
     window.deleteTx = (id) => {
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
@@ -1029,9 +1179,8 @@ const firebaseConfig = {
     document.getElementById("month-filter").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     applyTheme();
     loadState();
-    populateFilterCategories();
     setupNavigation();
     updateAllViews();
   </script>
 </body>
-</html>
+</html>F
