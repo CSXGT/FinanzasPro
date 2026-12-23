@@ -114,11 +114,11 @@
             <span id="sync-text">Sin conexión</span>
           </button>
 
-          <button id="btn-theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Cambiar tema">
+          <button id="btn-theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 transition" title="Cambiar tema">
             <i data-lucide="moon" class="w-4 h-4"></i>
           </button>
 
-          <button id="btn-export-csv" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+          <button id="btn-export-csv" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
           </button>
         </div>
@@ -339,8 +339,11 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between">
               <div>
-                <h3 class="font-bold text-base">Planificador Semanal de Comidas</h3>
-                <p id="week-range-label" class="text-xs text-slate-500 dark:text-slate-400">Semana actual</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-base">Planificador Semanal de Comidas</h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800">Estándar fijo</span>
+                </div>
+                <p id="week-range-label" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Semana actual · Se repite en todas las semanas</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-prev-week" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">← Anterior</button>
@@ -366,11 +369,48 @@
 
           <div id="meal-week-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
+          <!-- BASE DE ALIMENTOS POR UNIDAD / GRAMOS -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex flex-wrap gap-3 items-center justify-between">
               <div>
-                <h3 class="font-bold text-base">Lista de Compras de la Semana</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Generada desde tus comidas pendientes o agregada manualmente.</p>
+                <h3 class="font-bold text-base">Base de Alimentos (Por Unidad / Gramos)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Guarda el aporte por base (ej. 100 g de pollo: 192 kcal, 19g proteína, 13g grasa) y calcula automáticamente en tus comidas.</p>
+              </div>
+              <button id="btn-seed-foods" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                Cargar ejemplos base
+              </button>
+            </div>
+
+            <form id="form-food-catalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
+              <input type="text" id="food-name" required placeholder="Alimento (ej: Pollo)" class="lg:col-span-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="1" min="1" id="food-base-grams" value="100" required placeholder="Base (g)" title="Gramos o unidad de referencia" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="0.1" min="0" id="food-kcal" required placeholder="Kcal" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="0.1" min="0" id="food-protein" required placeholder="Prot (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="0.1" min="0" id="food-carbs" value="0" placeholder="Carbs (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <input type="number" step="0.1" min="0" id="food-fat" required placeholder="Grasas (g)" class="text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+              <div class="sm:col-span-2 lg:col-span-7 flex flex-wrap gap-2 items-center justify-between pt-1">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <span>Costo estimado por base:</span>
+                  <input type="number" step="0.01" min="0" id="food-cost" value="0" class="w-28 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5" />
+                </div>
+                <button type="submit" class="text-sm font-semibold px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+                  Guardar alimento
+                </button>
+              </div>
+            </form>
+
+            <div id="food-catalog-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- LISTA DE COMPRAS ESTÁNDAR -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-3 items-center justify-between">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-base">Lista de Compras Estándar de la Semana</h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800">Fija todas las semanas</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Lo que agregues o edites aquí se mantiene fijo en todas las semanas; solo el check de comprado es por semana.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-sync-shopping" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
@@ -548,11 +588,11 @@
     </div>
   </div>
 
-  <!-- MODAL: MEAL -->
+  <!-- MODAL: MEAL (CON CÁLCULO AUTOMÁTICO DESDE BASE DE ALIMENTOS) -->
   <div id="modal-meal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-lg">Agregar Comida a la Semana</h3>
+        <h3 class="font-bold text-lg">Agregar Comida Estándar</h3>
         <button data-close="modal-meal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-meal" class="space-y-3">
@@ -579,9 +619,23 @@
             </select>
           </div>
         </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Calcular desde Base de Alimentos</label>
+            <span id="meal-calc-summary" class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">0 kcal · 0g P</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="meal-food-select" class="col-span-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2">
+              <option value="">— Manual / Sin alimento base —</option>
+            </select>
+            <input type="number" step="1" min="1" id="meal-grams" placeholder="Gramos" class="text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2" />
+          </div>
+        </div>
+
         <div>
-          <label class="text-xs text-slate-500 block mb-1">Platillo / Ingredientes</label>
-          <input type="text" id="meal-name" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Pollo a la plancha, arroz y ensalada" />
+          <label class="text-xs text-slate-500 block mb-1">Platillo / Descripción</label>
+          <input type="text" id="meal-name" required class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" placeholder="Ej: Pollo (180g) con arroz" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -590,24 +644,24 @@
           </div>
           <div>
             <label class="text-xs text-slate-500 block mb-1">Calorías (kcal)</label>
-            <input type="number" min="0" id="meal-kcal" value="450" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
+            <input type="number" step="0.1" min="0" id="meal-kcal" value="0" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="text-xs text-slate-500 block mb-1">Prot (g)</label>
-            <input type="number" min="0" id="meal-protein" value="30" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+            <input type="number" step="0.1" min="0" id="meal-protein" value="0" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
           </div>
           <div>
             <label class="text-xs text-slate-500 block mb-1">Carbs (g)</label>
-            <input type="number" min="0" id="meal-carbs" value="45" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+            <input type="number" step="0.1" min="0" id="meal-carbs" value="0" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
           </div>
           <div>
             <label class="text-xs text-slate-500 block mb-1">Grasas (g)</label>
-            <input type="number" min="0" id="meal-fat" value="12" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
+            <input type="number" step="0.1" min="0" id="meal-fat" value="0" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2" />
           </div>
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Guardar Comida</button>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Guardar Comida Estándar</button>
       </form>
     </div>
   </div>
@@ -669,6 +723,13 @@ const firebaseConfig = {
       income: ["Salario", "Freelance", "Negocio", "Inversiones", "Otros"]
     };
 
+    const SEED_FOODS = [
+      { id: "seed-pollo", name: "Pollo", baseGrams: 100, kcal: 192, protein: 19, carbs: 0, fat: 13, cost: 0.9 },
+      { id: "seed-arroz", name: "Arroz cocido", baseGrams: 100, kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, cost: 0.25 },
+      { id: "seed-huevos", name: "Huevos", baseGrams: 100, kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, cost: 0.6 },
+      { id: "seed-queso", name: "Queso blanco", baseGrams: 100, kcal: 264, protein: 18, carbs: 2.5, fat: 20, cost: 1.1 }
+    ];
+
     let state = {
       transactions: [],
       goals: [],
@@ -679,8 +740,12 @@ const firebaseConfig = {
       },
       nutrition: {
         targets: { kcal: 2000, protein: 130, carbs: 220, fat: 65 },
-        weeks: {},
-        shoppingByWeek: {}
+        foods: [],
+        template: {
+          days: [[], [], [], [], [], [], []],
+          shopping: []
+        },
+        boughtByWeek: {}
       },
       currency: "USD"
     };
@@ -719,6 +784,10 @@ const firebaseConfig = {
       return prefix + Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function round1(n) {
+      return Math.round((Number(n) || 0) * 10) / 10;
+    }
+
     function applyTheme() {
       const saved = localStorage.getItem("theme");
       document.documentElement.classList.toggle("dark", saved === "dark");
@@ -745,31 +814,19 @@ const firebaseConfig = {
       }
     }
 
-    // Firestore no admite arrays anidados ([[], []...]), por eso se serializa cada semana como objeto por día
-    function weeksToFirestoreMap(weeks = {}) {
+    function daysToMap(days = []) {
       const out = {};
-      Object.entries(weeks).forEach(([weekKey, days]) => {
-        const dayMap = {};
-        if (Array.isArray(days)) {
-          for (let i = 0; i < 7; i++) dayMap[String(i)] = Array.isArray(days[i]) ? days[i] : [];
-        } else if (days && typeof days === "object") {
-          for (let i = 0; i < 7; i++) dayMap[String(i)] = Array.isArray(days[String(i)]) ? days[String(i)] : [];
-        }
-        out[weekKey] = dayMap;
-      });
+      for (let i = 0; i < 7; i++) {
+        out[String(i)] = Array.isArray(days?.[i]) ? days[i] : (Array.isArray(days?.[String(i)]) ? days[String(i)] : []);
+      }
       return out;
     }
 
-    function firestoreMapToWeeks(weeks = {}) {
-      const out = {};
-      Object.entries(weeks).forEach(([weekKey, days]) => {
-        if (Array.isArray(days)) {
-          out[weekKey] = Array.from({ length: 7 }, (_, i) => (Array.isArray(days[i]) ? days[i] : []));
-        } else if (days && typeof days === "object") {
-          out[weekKey] = Array.from({ length: 7 }, (_, i) => (Array.isArray(days[String(i)]) ? days[String(i)] : []));
-        }
-      });
-      return out;
+    function mapToDays(days = {}) {
+      if (Array.isArray(days)) {
+        return Array.from({ length: 7 }, (_, i) => (Array.isArray(days[i]) ? days[i] : []));
+      }
+      return Array.from({ length: 7 }, (_, i) => (Array.isArray(days?.[String(i)]) ? days[String(i)] : []));
     }
 
     function normalizeState(parsed = {}) {
@@ -780,6 +837,30 @@ const firebaseConfig = {
       const incomeCats = Array.isArray(parsed.categories?.income)
         ? [...new Set(parsed.categories.income)]
         : [...DEFAULT_CATEGORIES.income];
+
+      // Migración compatible desde semanas anteriores si no existe template
+      let templateDays = Array.from({ length: 7 }, () => []);
+      let templateShopping = [];
+
+      if (parsed.nutrition?.template?.days) {
+        templateDays = mapToDays(parsed.nutrition.template.days);
+      } else if (parsed.nutrition?.weeks && typeof parsed.nutrition.weeks === "object") {
+        const firstWeek = Object.values(parsed.nutrition.weeks)[0];
+        if (firstWeek) templateDays = mapToDays(firstWeek);
+      }
+
+      if (Array.isArray(parsed.nutrition?.template?.shopping)) {
+        templateShopping = parsed.nutrition.template.shopping;
+      } else if (parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object") {
+        const firstShop = Object.values(parsed.nutrition.shoppingByWeek).find(arr => Array.isArray(arr) && arr.length > 0);
+        if (firstShop) {
+          templateShopping = firstShop.map(item => ({
+            id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: item.name,
+            cost: Number(item.cost || 0)
+          }));
+        }
+      }
 
       return {
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
@@ -793,11 +874,13 @@ const firebaseConfig = {
             carbs: Number(parsed.nutrition?.targets?.carbs) || 220,
             fat: Number(parsed.nutrition?.targets?.fat) || 65
           },
-          weeks: parsed.nutrition?.weeks && typeof parsed.nutrition.weeks === "object"
-            ? firestoreMapToWeeks(parsed.nutrition.weeks)
-            : {},
-          shoppingByWeek: parsed.nutrition?.shoppingByWeek && typeof parsed.nutrition.shoppingByWeek === "object"
-            ? parsed.nutrition.shoppingByWeek
+          foods: Array.isArray(parsed.nutrition?.foods) ? parsed.nutrition.foods : [],
+          template: {
+            days: templateDays,
+            shopping: templateShopping
+          },
+          boughtByWeek: parsed.nutrition?.boughtByWeek && typeof parsed.nutrition.boughtByWeek === "object"
+            ? parsed.nutrition.boughtByWeek
             : {}
         },
         currency: parsed.currency || "USD"
@@ -823,7 +906,10 @@ const firebaseConfig = {
             ...state,
             nutrition: {
               ...state.nutrition,
-              weeks: weeksToFirestoreMap(state.nutrition.weeks)
+              template: {
+                days: daysToMap(state.nutrition.template.days),
+                shopping: state.nutrition.template.shopping
+              }
             },
             updatedAt: new Date().toISOString()
           });
@@ -853,12 +939,49 @@ const firebaseConfig = {
       return toIsoDate(getWeekStartDate(weekOffset));
     }
 
-    function ensureWeekData(weekKey) {
-      if (!Array.isArray(state.nutrition.weeks[weekKey])) {
-        state.nutrition.weeks[weekKey] = [[], [], [], [], [], [], []];
+    function ensureWeekBoughtMap(weekKey) {
+      if (!state.nutrition.boughtByWeek[weekKey] || typeof state.nutrition.boughtByWeek[weekKey] !== "object") {
+        state.nutrition.boughtByWeek[weekKey] = {};
       }
-      if (!Array.isArray(state.nutrition.shoppingByWeek[weekKey])) {
-        state.nutrition.shoppingByWeek[weekKey] = [];
+    }
+
+    function populateMealFoodSelect() {
+      const sel = document.getElementById("meal-food-select");
+      const foods = state.nutrition.foods || [];
+      sel.innerHTML = `<option value="">— Manual / Sin alimento base —</option>` + foods.map(f =>
+        `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${f.kcal} kcal / ${f.baseGrams}g)</option>`
+      ).join("");
+    }
+
+    function recalculateMealFromFood() {
+      const foodId = document.getElementById("meal-food-select").value;
+      const grams = parseFloat(document.getElementById("meal-grams").value);
+      const food = (state.nutrition.foods || []).find(f => f.id === foodId);
+
+      if (food && grams > 0 && food.baseGrams > 0) {
+        const factor = grams / Number(food.baseGrams);
+        const kcal = round1(Number(food.kcal || 0) * factor);
+        const protein = round1(Number(food.protein || 0) * factor);
+        const carbs = round1(Number(food.carbs || 0) * factor);
+        const fat = round1(Number(food.fat || 0) * factor);
+        const cost = round1(Number(food.cost || 0) * factor);
+
+        document.getElementById("meal-kcal").value = kcal;
+        document.getElementById("meal-protein").value = protein;
+        document.getElementById("meal-carbs").value = carbs;
+        document.getElementById("meal-fat").value = fat;
+        document.getElementById("meal-cost").value = cost.toFixed(2);
+
+        const nameInput = document.getElementById("meal-name");
+        if (!nameInput.dataset.manual || nameInput.value.trim() === "") {
+          nameInput.value = `${food.name} (${grams}g)`;
+        }
+        document.getElementById("meal-calc-summary").textContent = `${kcal} kcal · ${protein}g P · ${fat}g G`;
+      } else {
+        const kcal = round1(document.getElementById("meal-kcal").value);
+        const protein = round1(document.getElementById("meal-protein").value);
+        const fat = round1(document.getElementById("meal-fat").value);
+        document.getElementById("meal-calc-summary").textContent = `${kcal} kcal · ${protein}g P · ${fat}g G`;
       }
     }
 
@@ -877,10 +1000,8 @@ const firebaseConfig = {
       const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
       const dailyCap = remaining > 0 ? remaining / remainingDays : 0;
 
-      const weekKey = getCurrentWeekKey();
-      ensureWeekData(weekKey);
-      const weekMeals = state.nutrition.weeks[weekKey];
-      const weekProjectedCost = weekMeals.flat().reduce((a, meal) => a + Number(meal.cost || 0), 0);
+      const templateDays = state.nutrition.template.days;
+      const weekProjectedCost = templateDays.flat().reduce((a, meal) => a + Number(meal.cost || 0), 0);
 
       document.getElementById("food-kpi-budget").textContent = formatMoney(budget);
       document.getElementById("food-kpi-spent").textContent = formatMoney(spent);
@@ -898,7 +1019,7 @@ const firebaseConfig = {
 
       const monday = getWeekStartDate(weekOffset);
       const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-      document.getElementById("week-range-label").textContent = `${toIsoDate(monday)} al ${toIsoDate(sunday)}`;
+      document.getElementById("week-range-label").textContent = `${toIsoDate(monday)} al ${toIsoDate(sunday)} · Plan estándar fijo`;
 
       const targets = state.nutrition.targets;
       document.getElementById("target-kcal-label").textContent = targets.kcal;
@@ -908,10 +1029,10 @@ const firebaseConfig = {
 
       const grid = document.getElementById("meal-week-grid");
       grid.innerHTML = DAY_NAMES.map((dayName, idx) => {
-        const meals = weekMeals[idx] || [];
+        const meals = templateDays[idx] || [];
         const dayCost = meals.reduce((a, m) => a + Number(m.cost || 0), 0);
-        const dayKcal = meals.reduce((a, m) => a + Number(m.kcal || 0), 0);
-        const dayProt = meals.reduce((a, m) => a + Number(m.protein || 0), 0);
+        const dayKcal = round1(meals.reduce((a, m) => a + Number(m.kcal || 0), 0));
+        const dayProt = round1(meals.reduce((a, m) => a + Number(m.protein || 0), 0));
 
         return `
           <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 flex flex-col justify-between">
@@ -935,7 +1056,7 @@ const firebaseConfig = {
                       <button onclick="window.deleteMeal(${idx}, '${m.id}')" class="text-[11px] text-rose-500 hover:underline">×</button>
                     </div>
                     <div class="flex items-center justify-between text-[11px] text-slate-500">
-                      <span>${formatMoney(m.cost)} · ${m.kcal || 0} kcal</span>
+                      <span>${formatMoney(m.cost)} · ${round1(m.kcal)} kcal · ${round1(m.protein)}g P</span>
                       <button onclick="window.logMealExpense(${idx}, '${m.id}')" class="text-emerald-600 hover:underline font-medium">+ Gasto</button>
                     </div>
                   </div>
@@ -948,29 +1069,61 @@ const firebaseConfig = {
         `;
       }).join("");
 
-      renderShoppingList(weekKey);
+      renderFoodCatalog();
+      renderShoppingList(getCurrentWeekKey());
     }
 
-    function renderShoppingList(weekKey) {
-      const items = state.nutrition.shoppingByWeek[weekKey] || [];
-      const container = document.getElementById("shopping-list-container");
-      if (items.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Lista vacía. Importa desde tu menú semanal o agrega un item.</p>`;
+    function renderFoodCatalog() {
+      const container = document.getElementById("food-catalog-container");
+      const foods = state.nutrition.foods || [];
+      if (foods.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-5 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Aún no tienes alimentos guardados. Agrega uno arriba (ej. Pollo por cada 100g) o haz clic en "Cargar ejemplos base".</div>`;
         return;
       }
-
-      container.innerHTML = items.map(item => `
-        <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-slate-900">
-          <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-            <input type="checkbox" ${item.bought ? "checked" : ""} onchange="window.toggleShopItem('${item.id}')" class="rounded accent-emerald-600" />
-            <span class="${item.bought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(item.name)}</span>
-          </label>
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-semibold">${formatMoney(item.cost || 0)}</span>
-            <button onclick="window.deleteShopItem('${item.id}')" class="text-xs text-rose-500 hover:underline">Quitar</button>
+      container.innerHTML = foods.map(f => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-sm">${escapeHtml(f.name)}</h4>
+              <p class="text-[11px] text-slate-500">Cada ${Number(f.baseGrams || 100)} g · ${formatMoney(f.cost || 0)}</p>
+            </div>
+            <button onclick="window.deleteFoodItem('${f.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${round1(f.kcal)} kcal</span>
+            <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${round1(f.protein)}g P</span>
+            <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${round1(f.carbs)}g C</span>
+            <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${round1(f.fat)}g G</span>
           </div>
         </div>
       `).join("");
+    }
+
+    function renderShoppingList(weekKey) {
+      ensureWeekBoughtMap(weekKey);
+      const boughtMap = state.nutrition.boughtByWeek[weekKey];
+      const items = state.nutrition.template.shopping || [];
+      const container = document.getElementById("shopping-list-container");
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Lista vacía. Importa desde tu menú estándar o agrega un item.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const isBought = Boolean(boughtMap[item.id]);
+        return `
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-slate-900">
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" ${isBought ? "checked" : ""} onchange="window.toggleShopItem('${item.id}')" class="rounded accent-emerald-600" />
+              <span class="${isBought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(item.name)}</span>
+            </label>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold">${formatMoney(item.cost || 0)}</span>
+              <button onclick="window.deleteShopItem('${item.id}')" class="text-xs text-rose-500 hover:underline">Quitar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     // --- CATEGORÍAS ---
@@ -1132,6 +1285,58 @@ const firebaseConfig = {
       document.getElementById("btn-next-week").addEventListener("click", () => { weekOffset += 1; renderNutrition(); });
       document.getElementById("btn-new-meal").addEventListener("click", () => window.openMealModalForDay(0));
 
+      // Base de alimentos
+      document.getElementById("form-food-catalog").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("food-name").value.trim();
+        const baseGrams = parseFloat(document.getElementById("food-base-grams").value) || 100;
+        if (!name || baseGrams <= 0) return;
+
+        state.nutrition.foods.push({
+          id: `food-${Date.now()}`,
+          name,
+          baseGrams,
+          kcal: parseFloat(document.getElementById("food-kcal").value) || 0,
+          protein: parseFloat(document.getElementById("food-protein").value) || 0,
+          carbs: parseFloat(document.getElementById("food-carbs").value) || 0,
+          fat: parseFloat(document.getElementById("food-fat").value) || 0,
+          cost: parseFloat(document.getElementById("food-cost").value) || 0
+        });
+        e.target.reset();
+        document.getElementById("food-base-grams").value = "100";
+        document.getElementById("food-carbs").value = "0";
+        document.getElementById("food-cost").value = "0";
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById("btn-seed-foods").addEventListener("click", () => {
+        const existing = new Set((state.nutrition.foods || []).map(f => f.name.toLowerCase()));
+        SEED_FOODS.forEach(s => {
+          if (!existing.has(s.name.toLowerCase())) state.nutrition.foods.push({ ...s });
+        });
+        saveState();
+        renderNutrition();
+      });
+
+      // Cálculo en modal de comida
+      document.getElementById("meal-food-select").addEventListener("change", () => {
+        const foodId = document.getElementById("meal-food-select").value;
+        const food = (state.nutrition.foods || []).find(f => f.id === foodId);
+        document.getElementById("meal-name").dataset.manual = "";
+        if (food && !document.getElementById("meal-grams").value) {
+          document.getElementById("meal-grams").value = String(food.baseGrams || 100);
+        }
+        recalculateMealFromFood();
+      });
+      document.getElementById("meal-grams").addEventListener("input", recalculateMealFromFood);
+      document.getElementById("meal-name").addEventListener("input", () => {
+        document.getElementById("meal-name").dataset.manual = "1";
+      });
+      ["meal-kcal", "meal-protein", "meal-fat"].forEach(id => {
+        document.getElementById(id).addEventListener("input", recalculateMealFromFood);
+      });
+
       document.getElementById("btn-edit-macros").addEventListener("click", () => {
         const t = state.nutrition.targets;
         document.getElementById("target-kcal").value = t.kcal;
@@ -1156,20 +1361,21 @@ const firebaseConfig = {
 
       document.getElementById("form-meal").addEventListener("submit", (e) => {
         e.preventDefault();
-        const weekKey = getCurrentWeekKey();
-        ensureWeekData(weekKey);
         const dayIdx = Number(document.getElementById("meal-day").value);
-        state.nutrition.weeks[weekKey][dayIdx].push({
+        state.nutrition.template.days[dayIdx].push({
           id: Date.now().toString(),
           slot: document.getElementById("meal-slot").value,
           name: document.getElementById("meal-name").value.trim(),
+          foodId: document.getElementById("meal-food-select").value || null,
+          grams: parseFloat(document.getElementById("meal-grams").value) || null,
           cost: parseFloat(document.getElementById("meal-cost").value) || 0,
-          kcal: parseInt(document.getElementById("meal-kcal").value, 10) || 0,
-          protein: parseInt(document.getElementById("meal-protein").value, 10) || 0,
-          carbs: parseInt(document.getElementById("meal-carbs").value, 10) || 0,
-          fat: parseInt(document.getElementById("meal-fat").value, 10) || 0
+          kcal: parseFloat(document.getElementById("meal-kcal").value) || 0,
+          protein: parseFloat(document.getElementById("meal-protein").value) || 0,
+          carbs: parseFloat(document.getElementById("meal-carbs").value) || 0,
+          fat: parseFloat(document.getElementById("meal-fat").value) || 0
         });
         e.target.reset();
+        document.getElementById("meal-name").dataset.manual = "";
         closeModal("modal-meal");
         saveState();
         renderNutrition();
@@ -1179,9 +1385,7 @@ const firebaseConfig = {
         const name = document.getElementById("shop-item-name").value.trim();
         const cost = parseFloat(document.getElementById("shop-item-cost").value) || 0;
         if (!name) return;
-        const weekKey = getCurrentWeekKey();
-        ensureWeekData(weekKey);
-        state.nutrition.shoppingByWeek[weekKey].push({ id: Date.now().toString(), name, cost, bought: false });
+        state.nutrition.template.shopping.push({ id: Date.now().toString(), name, cost });
         document.getElementById("shop-item-name").value = "";
         document.getElementById("shop-item-cost").value = "";
         saveState();
@@ -1189,17 +1393,14 @@ const firebaseConfig = {
       });
 
       document.getElementById("btn-sync-shopping").addEventListener("click", () => {
-        const weekKey = getCurrentWeekKey();
-        ensureWeekData(weekKey);
-        const existingNames = new Set(state.nutrition.shoppingByWeek[weekKey].map(i => i.name.toLowerCase()));
-        state.nutrition.weeks[weekKey].flat().forEach(meal => {
+        const existingNames = new Set(state.nutrition.template.shopping.map(i => i.name.toLowerCase()));
+        state.nutrition.template.days.flat().forEach(meal => {
           const label = `${meal.slot}: ${meal.name}`;
           if (!existingNames.has(label.toLowerCase())) {
-            state.nutrition.shoppingByWeek[weekKey].push({
+            state.nutrition.template.shopping.push({
               id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               name: label,
-              cost: Number(meal.cost || 0),
-              bought: false
+              cost: Number(meal.cost || 0)
             });
             existingNames.add(label.toLowerCase());
           }
@@ -1210,8 +1411,9 @@ const firebaseConfig = {
 
       document.getElementById("btn-log-shopping-expense").addEventListener("click", () => {
         const weekKey = getCurrentWeekKey();
-        const items = state.nutrition.shoppingByWeek[weekKey] || [];
-        const total = items.filter(i => i.bought).reduce((a, b) => a + Number(b.cost || 0), 0);
+        const boughtMap = state.nutrition.boughtByWeek[weekKey] || {};
+        const items = state.nutrition.template.shopping || [];
+        const total = items.filter(i => boughtMap[i.id]).reduce((a, b) => a + Number(b.cost || 0), 0);
         if (total <= 0) {
           alert("Marca al menos un item como comprado con costo mayor a 0.");
           return;
@@ -1511,16 +1713,19 @@ const firebaseConfig = {
       URL.revokeObjectURL(url);
     }
 
-    window.openMealModalForDay = (dayIdx) => { document.getElementById("meal-day").value = String(dayIdx); openModal("modal-meal"); };
+    window.openMealModalForDay = (dayIdx) => {
+      document.getElementById("meal-day").value = String(dayIdx);
+      document.getElementById("meal-name").dataset.manual = "";
+      populateMealFoodSelect();
+      recalculateMealFromFood();
+      openModal("modal-meal");
+    };
     window.deleteMeal = (dayIdx, mealId) => {
-      const weekKey = getCurrentWeekKey();
-      ensureWeekData(weekKey);
-      state.nutrition.weeks[weekKey][dayIdx] = state.nutrition.weeks[weekKey][dayIdx].filter(m => m.id !== mealId);
+      state.nutrition.template.days[dayIdx] = state.nutrition.template.days[dayIdx].filter(m => m.id !== mealId);
       saveState(); renderNutrition();
     };
     window.logMealExpense = (dayIdx, mealId) => {
-      const weekKey = getCurrentWeekKey();
-      const meal = (state.nutrition.weeks[weekKey]?.[dayIdx] || []).find(m => m.id === mealId);
+      const meal = (state.nutrition.template.days[dayIdx] || []).find(m => m.id === mealId);
       if (!meal || meal.cost <= 0) { alert("Esta comida no tiene costo estimado mayor a 0."); return; }
       state.transactions.unshift({
         id: Date.now().toString(), type: "expense", amount: Number(meal.cost),
@@ -1528,14 +1733,18 @@ const firebaseConfig = {
       });
       saveState(); updateAllViews();
     };
+    window.deleteFoodItem = (foodId) => {
+      state.nutrition.foods = (state.nutrition.foods || []).filter(f => f.id !== foodId);
+      saveState(); renderNutrition();
+    };
     window.toggleShopItem = (id) => {
       const weekKey = getCurrentWeekKey();
-      const item = (state.nutrition.shoppingByWeek[weekKey] || []).find(i => i.id === id);
-      if (item) { item.bought = !item.bought; saveState(); renderNutrition(); }
+      ensureWeekBoughtMap(weekKey);
+      state.nutrition.boughtByWeek[weekKey][id] = !state.nutrition.boughtByWeek[weekKey][id];
+      saveState(); renderNutrition();
     };
     window.deleteShopItem = (id) => {
-      const weekKey = getCurrentWeekKey();
-      state.nutrition.shoppingByWeek[weekKey] = (state.nutrition.shoppingByWeek[weekKey] || []).filter(i => i.id !== id);
+      state.nutrition.template.shopping = state.nutrition.template.shopping.filter(i => i.id !== id);
       saveState(); renderNutrition();
     };
     window.renameCategory = (type, oldName) => {
